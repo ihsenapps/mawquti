@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- arc du soleil -->
+    <path android:pathData="M30,70 A24,24 0 0,1 78,70"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- horizon -->
+    <path android:pathData="M28,74 H80" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2"
+        android:strokeLineCap="round" android:fillColor="#00000000" />
+    <!-- points des prières -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30,70m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M78,70m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M37,53m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M71,53m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
+    <!-- soleil au zénith -->
+    <path android:fillColor="#FFFFF3C4" android:pathData="M54,46m-7,0a7,7 0 1,0 14,0a7,7 0 1,0 -14,0" />
+    <!-- croissant -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M58,30 A8,8 0 1,1 50,22 A6.2,6.2 0 1,0 58,30 Z" />
+</vector>

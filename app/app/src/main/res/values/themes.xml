@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mawquti" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+        <!-- Le mode « thème sombre forcé » d'Android ne doit pas inverser nos couleurs. -->
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

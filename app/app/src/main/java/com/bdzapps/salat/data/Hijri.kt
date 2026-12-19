@@ -1,0 +1,48 @@
+package com.bdzapps.salat.data
+
+import android.icu.util.IslamicCalendar
+import android.icu.util.TimeZone
+import java.time.LocalDate
+
+/**
+ * Date hégirienne, comme al-azan : calendrier ICU « islamic » (astronomique),
+ * décalé de l'ajustement choisi par l'utilisateur (en jours).
+ */
+object Hijri {
+    data class HDate(val day: Int, val month: Int, val year: Int)
+
+    private val monthsAr = listOf(
+        "مُحَرَّم", "صَفَر", "رَبِيع الأَوَّل", "رَبِيع الآخِر", "جُمَادَى الأُولَى", "جُمَادَى الآخِرَة",
+        "رَجَب", "شَعْبَان", "رَمَضَان", "شَوَّال", "ذُو القَعْدَة", "ذُو الحِجَّة",
+    )
+    private val monthsFr = listOf(
+        "Mouharram", "Safar", "Rabiʿ al-awwal", "Rabiʿ ath-thani", "Joumada al-oula", "Joumada ath-thania",
+        "Rajab", "Chaʿbane", "Ramadan", "Chawwal", "Dhou al-qiʿda", "Dhou al-hijja",
+    )
+
+    fun of(date: LocalDate, adjustment: Int): HDate {
+        val d = date.plusDays(adjustment.toLong())
+        val cal = IslamicCalendar(TimeZone.GMT_ZONE, android.icu.util.ULocale.ROOT)
+        cal.calculationType = IslamicCalendar.CalculationType.ISLAMIC
+        cal.timeInMillis = d.toEpochDay() * 86_400_000L + 12 * 3_600_000L
+        return HDate(cal.get(IslamicCalendar.DAY_OF_MONTH), cal.get(IslamicCalendar.MONTH) + 1, cal.get(IslamicCalendar.EXTENDED_YEAR))
+    }
+
+    fun isRamadan(date: LocalDate, adjustment: Int) = of(date, adjustment).month == 9
+
+    fun monthAr(m: Int) = monthsAr[m - 1]
+
+    /** Premier et dernier jour (grégoriens) du mois hégirien qui contient [date]. */
+    fun monthRange(date: LocalDate, adjustment: Int): Pair<LocalDate, LocalDate> {
+        val start = date.minusDays(of(date, adjustment).day - 1L)
+        var end = start.plusDays(28)
+        while (of(end.plusDays(1), adjustment).day != 1) end = end.plusDays(1)
+        return start to end
+    }
+
+    fun arDigits(n: Int) = n.toString().map { '٠' + (it - '0') }.joinToString("")
+
+    fun arabic(h: HDate) = "${arDigits(h.day)} ${monthsAr[h.month - 1]} ${arDigits(h.year)}"
+    fun monthFr(m: Int) = monthsFr[m - 1]
+    fun french(h: HDate) = "${h.day} ${monthsFr[h.month - 1]} ${h.year}"
+}

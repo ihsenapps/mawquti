@@ -1,0 +1,103 @@
+package com.bdzapps.salat.data
+
+import android.content.Context
+import com.bdzapps.salat.calc.Adjustments
+import com.bdzapps.salat.calc.CalcSettings
+import com.bdzapps.salat.calc.HighLatitudeRule
+import com.bdzapps.salat.calc.Madhab
+import com.bdzapps.salat.calc.MidnightMethod
+import com.bdzapps.salat.calc.PolarCircleResolution
+import com.bdzapps.salat.calc.Prayer
+import com.bdzapps.salat.calc.Rounding
+import com.bdzapps.salat.calc.Shafaq
+import org.json.JSONObject
+
+/** Automatique : clair du Chourouq au Maghrib, sombre sinon. */
+enum class ThemeMode { Auto, Light, Dark }
+
+/** Ce que l'utilisateur veut pour une prière. */
+data class PrayerAlarm(val notify: Boolean = false, val sound: Boolean = false)
+
+data class AppSettings(
+    val calc: CalcSettings = CalcSettings(),
+    val cityName: String? = null,
+    /** code pays ISO (FR, DZ…), pour conseiller une méthode */
+    val country: String? = null,
+    val theme: ThemeMode = ThemeMode.Auto,
+    val hidden: Set<Prayer> = setOf(Prayer.Sunset, Prayer.Midnight, Prayer.Tahajjud),
+    val alarms: Map<Prayer, PrayerAlarm> = emptyMap(),
+    /** volume de l'adhan, 0 à 100 */
+    val adhanVolume: Int = 70,
+) {
+    fun alarm(p: Prayer) = alarms[p] ?: PrayerAlarm()
+}
+
+/** Enregistrement des réglages (un objet JSON dans les SharedPreferences). */
+object Prefs {
+    private const val FILE = "mawquti"
+    private const val KEY = "settings"
+
+    fun load(ctx: Context): AppSettings {
+        val s = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null) ?: return AppSettings()
+        return runCatching { fromJson(JSONObject(s)) }.getOrDefault(AppSettings())
+    }
+
+    fun save(ctx: Context, a: AppSettings) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, toJson(a).toString()).apply()
+    }
+
+    private fun JSONObject.optD(k: String): Double? = if (has(k) && !isNull(k)) optDouble(k).takeUnless { it.isNaN() } else null
+
+    fun toJson(a: AppSettings): JSONObject = JSONObject().apply {
+        val c = a.calc
+        put("lat", c.latitude); put("long", c.longitude); put("method", c.methodKey)
+        put("highLat", c.highLatitudeRule?.key); put("madhab", c.madhab.key); put("shafaq", c.shafaq.key)
+        put("polar", c.polarResolution.key); put("midnightMethod", c.midnightMethod.key); put("rounding", c.rounding?.key)
+        put("fajrAngle", c.fajrAngleOverride); put("ishaAngle", c.ishaAngleOverride)
+        put("maghribAngle", c.maghribAngleOverride); put("ishaInterval", c.ishaIntervalOverride)
+        val j = c.adjustments
+        put("adj", JSONObject().apply {
+            put("fajr", j.fajr); put("sunrise", j.sunrise); put("dhuhr", j.dhuhr); put("asr", j.asr)
+            put("sunset", j.sunset); put("maghrib", j.maghrib); put("isha", j.isha)
+        })
+        put("midnightAdj", c.midnightAdjustment); put("hijriAdj", c.hijriDateAdjustment)
+        put("city", a.cityName); put("country", a.country); put("theme", a.theme.name); put("adhanVolume", a.adhanVolume)
+        put("hidden", a.hidden.joinToString(",") { it.key })
+        put("alarms", JSONObject().apply {
+            a.alarms.forEach { (p, v) -> put(p.key, JSONObject().put("notify", v.notify).put("sound", v.sound)) }
+        })
+    }
+
+    fun fromJson(o: JSONObject): AppSettings {
+        val adj = o.optJSONObject("adj") ?: JSONObject()
+        val calc = CalcSettings(
+            latitude = o.optD("lat"), longitude = o.optD("long"), methodKey = o.optString("method").ifEmpty { null },
+            highLatitudeRule = HighLatitudeRule.entries.firstOrNull { it.key == o.optString("highLat") },
+            madhab = Madhab.entries.firstOrNull { it.key == o.optString("madhab") } ?: Madhab.Shafi,
+            shafaq = Shafaq.entries.firstOrNull { it.key == o.optString("shafaq") } ?: Shafaq.General,
+            polarResolution = PolarCircleResolution.entries.firstOrNull { it.key == o.optString("polar") } ?: PolarCircleResolution.Unresolved,
+            midnightMethod = MidnightMethod.entries.firstOrNull { it.key == o.optString("midnightMethod") } ?: MidnightMethod.SunsetToFajr,
+            rounding = Rounding.entries.firstOrNull { it.key == o.optString("rounding") },
+            fajrAngleOverride = o.optD("fajrAngle"), ishaAngleOverride = o.optD("ishaAngle"),
+            maghribAngleOverride = o.optD("maghribAngle"), ishaIntervalOverride = o.optD("ishaInterval"),
+            adjustments = Adjustments(
+                fajr = adj.optDouble("fajr", 0.0), sunrise = adj.optDouble("sunrise", 0.0), dhuhr = adj.optDouble("dhuhr", 0.0),
+                asr = adj.optDouble("asr", 0.0), sunset = adj.optDouble("sunset", 0.0), maghrib = adj.optDouble("maghrib", 0.0),
+                isha = adj.optDouble("isha", 0.0),
+            ),
+            midnightAdjustment = o.optDouble("midnightAdj", 0.0), hijriDateAdjustment = o.optInt("hijriAdj", 0),
+        )
+        val alarmsO = o.optJSONObject("alarms") ?: JSONObject()
+        return AppSettings(
+            calc = calc,
+            cityName = o.optString("city").ifEmpty { null },
+            country = o.optString("country").ifEmpty { null },
+            theme = ThemeMode.entries.firstOrNull { it.name == o.optString("theme") } ?: ThemeMode.Auto,
+            adhanVolume = o.optInt("adhanVolume", 70),
+            hidden = o.optString("hidden").split(',').mapNotNull { k -> Prayer.entries.firstOrNull { it.key == k } }.toSet(),
+            alarms = Prayer.entries.mapNotNull { p ->
+                alarmsO.optJSONObject(p.key)?.let { p to PrayerAlarm(it.optBoolean("notify"), it.optBoolean("sound")) }
+            }.toMap(),
+        )
+    }
+}

@@ -1,0 +1,11 @@
+# sorties et caches de compilation
+build/
+app/.gradle/
+app/.kotlin/
+app/build/
+app/app/build/
+local.properties
+*.apk
+
+# espace de travail (caches Gradle, références, exports personnels, captures de test)
+tmp/

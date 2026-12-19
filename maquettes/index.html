@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mawqūtī — maquettes</title>
+<style>
+@font-face{font-family:Q;src:url(fonts/Quicksand-Light.ttf);font-weight:300}
+@font-face{font-family:Q;src:url(fonts/Quicksand-Regular.ttf);font-weight:400}
+@font-face{font-family:Q;src:url(fonts/Quicksand-Medium.ttf);font-weight:500}
+@font-face{font-family:Q;src:url(fonts/Quicksand-Bold.ttf);font-weight:700}
+@font-face{font-family:N;src:url(fonts/naskh_regular.ttf);font-weight:400}
+@font-face{font-family:N;src:url(fonts/naskh_bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Q,sans-serif;background:#d9d6cf;padding:28px;color:#222}
+h1{font-weight:700;font-size:26px;margin-bottom:4px}
+.sub{font-size:14px;margin-bottom:22px;color:#555}
+.board{display:grid;grid-template-columns:repeat(3,auto);gap:34px 40px;justify-content:start}
+.col h2{font-size:18px;font-weight:700;margin-bottom:10px}
+.pair{display:flex;gap:18px}
+.label{font-size:12px;color:#666;margin:6px 0 0 4px}
+body.only{padding:0;background:transparent}
+body.only h1,body.only .sub,body.only h2,body.only .label{display:none}
+body.only .board{display:block}
+body.only .pair{gap:0}
+
+.phone{width:360px;height:780px;border-radius:34px;overflow:hidden;position:relative;
+  display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+body.only .phone{border-radius:0;box-shadow:none}
+.status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:700;opacity:.85}
+.top{padding:6px 22px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.city{font-size:13px;font-weight:500;opacity:.8;display:flex;align-items:center;gap:4px}
+.date{font-size:15px;font-weight:700;margin-top:2px}
+.hijri{font-family:N;font-size:16px;margin-top:0;opacity:.85}
+.hero{margin:14px 18px 0;position:relative}
+.list{margin:14px 18px 0;display:flex;flex-direction:column}
+.row{display:flex;align-items:center;justify-content:space-between}
+.row .n{display:flex;flex-direction:column}
+.row .fr{font-weight:700;font-size:15px}
+.row .ar{font-family:N;font-size:14px;opacity:.7;line-height:1.1}
+.row .t{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+.bell{width:16px;height:16px;opacity:.6}
+.nav{margin-top:auto;height:66px;display:flex;justify-content:space-around;align-items:center;padding-bottom:6px}
+.nav div{display:flex;flex-direction:column;align-items:center;font-size:10.5px;font-weight:700;gap:3px;opacity:.55}
+.nav div.on{opacity:1}
+.nav svg{width:22px;height:22px}
+
+/* ===== A. CIEL ===== */
+.ciel{color:#fff}
+.ciel.light{background:linear-gradient(180deg,#4f8fd6 0%,#86b5e6 38%,#f2c79a 78%,#f0a77d 100%)}
+.ciel.dark{background:radial-gradient(120% 70% at 50% 0%,#2a3470 0%,#141a3f 45%,#0a0d24 100%)}
+.ciel .stars{position:absolute;inset:0;pointer-events:none}
+.ciel.light .stars{display:none}
+.ciel .hero{height:205px;text-align:center}
+.ciel .arc{position:absolute;left:0;right:0;top:0}
+.ciel .next{position:absolute;left:0;right:0;top:74px}
+.ciel .next .k{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;opacity:.85}
+.ciel .next .p{font-size:40px;font-weight:700;line-height:1.05}
+.ciel .next .p span{font-family:N;font-size:26px;font-weight:400;margin-left:8px;opacity:.9}
+.ciel .next .c{font-size:15px;font-weight:500;margin-top:2px}
+.ciel .next .c b{font-size:22px}
+.ciel .list{background:rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:24px;padding:6px 8px;border:1px solid rgba(255,255,255,.28)}
+.ciel.dark .list{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
+.ciel .row{padding:9px 12px;border-radius:16px}
+.ciel .row.past{opacity:.6}
+.ciel .row.cur{background:rgba(255,255,255,.92);color:#2b4d7a}
+.ciel.dark .row.cur{background:linear-gradient(90deg,#f6c56b,#f0a77d);color:#1a1d3d}
+.ciel .nav{color:#fff;background:rgba(255,255,255,.14);margin:auto 18px 14px;border-radius:22px;height:60px}
+.ciel.dark .nav{background:rgba(255,255,255,.07)}
+.ciel.light .list{background:rgba(255,255,255,.62);color:#24406a;border-color:rgba(255,255,255,.7)}
+.ciel.light .row.cur{background:#2f5f9e;color:#fff}
+.ciel.light .nav{background:rgba(255,255,255,.55);color:#24406a}
+
+/* ===== B. SOBRE ===== */
+.sobre.light{background:#f6f1e7;color:#1f3d30}
+.sobre.dark{background:#111814;color:#e6e0d2}
+.sobre .brand{font-family:N;font-size:22px;font-weight:700;color:var(--acc)}
+.sobre.light{--acc:#1f5a43;--soft:#e7dfcf;--line:#e2d9c6;--mut:#7d8a80}
+.sobre.dark{--acc:#9fc7a8;--soft:#1c2620;--line:#243029;--mut:#7f8b83}
+.sobre .hero{margin:22px 22px 0}
+.sobre .k{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px}
+.sobre .big{font-size:64px;font-weight:300;line-height:1;margin-top:6px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.sobre .big small{font-size:26px;font-weight:400;margin:0 6px 0 2px}
+.sobre .pn{font-size:18px;font-weight:500;margin-top:8px}
+.sobre .pn b{color:var(--acc)}
+.sobre .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:16px;overflow:hidden}
+.sobre .bar i{display:block;height:100%;width:62%;background:var(--acc);border-radius:3px}
+.sobre .bl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:5px;font-weight:500}
+.sobre .list{margin:22px 22px 0}
+.sobre .row{padding:11px 4px;border-bottom:1px solid var(--line)}
+.sobre .row:last-child{border-bottom:none}
+.sobre .row.past{color:var(--mut)}
+.sobre .row.cur{background:var(--acc);color:var(--bgc);border-radius:14px;padding:12px 14px;margin:2px -10px;border:none}
+.sobre.light .row.cur{--bgc:#f6f1e7}.sobre.dark .row.cur{--bgc:#111814}
+.sobre .row.dot .fr{font-weight:500;font-style:normal}
+.sobre .nav{border-top:1px solid var(--line);color:inherit}
+.sobre .nav div.on{color:var(--acc)}
+
+/* ===== C. MOSQUÉE ===== */
+.mosq.light{--bg:#f7f2e6;--fg:#0e3b2e;--gold:#b48a2c;--card:#0e3b2e;--cardfg:#f6ecd2;--rowbg:#fffaf0;--line:#e8dcc0}
+.mosq.dark{--bg:#06201a;--fg:#efe4c8;--gold:#d4af5a;--card:#0d3529;--cardfg:#f2e6c6;--rowbg:#0b2c23;--line:#1b4337}
+.mosq{background:var(--bg);color:var(--fg)}
+.mosq .pat{position:absolute;inset:0;opacity:.07;pointer-events:none}
+.mosq.dark .pat{opacity:.10}
+.mosq .brand{font-family:N;font-weight:700;font-size:22px;color:var(--gold)}
+.mosq .hero{margin:12px 30px 0;height:196px;color:var(--cardfg);text-align:center}
+.mosq .arch{position:absolute;left:0;top:0;width:100%;height:100%}
+.mosq .hin{position:absolute;left:0;right:0;top:52px}
+.mosq .k{font-size:11.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.mosq .p{font-family:N;font-size:40px;font-weight:700;line-height:1.15;margin-top:2px}
+.mosq .pf{font-size:15px;font-weight:500;opacity:.85;margin-top:-4px}
+.mosq .c{margin-top:10px;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.mosq .c span{font-size:13px;font-weight:500;opacity:.8}
+.mosq .list{gap:6px;margin-top:12px}
+.mosq .row{background:var(--rowbg);border:1px solid var(--line);border-radius:14px;padding:7px 14px}
+.mosq .row.past{opacity:.55}
+.mosq .row.cur{border:1.5px solid var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent)}
+.mosq .row.cur .t{color:var(--gold)}
+.mosq .row .ar{font-size:16px;opacity:.85}
+.mosq .nav{color:var(--fg);border-top:1px solid var(--line)}
+.mosq .nav div.on{color:var(--gold)}
+</style>
+</head>
+<body>
+<h1>Mawqūtī — 3 directions</h1>
+<div class="sub">Écran d'accueil · Lyon · samedi 19 décembre 2026 · 13 h 26 (prochaine prière : ʿAṣr)</div>
+<div class="board" id="board"></div>
+
+<script>
+const P=[
+ {fr:'Fajr',ar:'الفجر',t:'06:28',s:'past'},
+ {fr:'Chourouq',ar:'الشروق',t:'08:12',s:'past dot'},
+ {fr:'Dhohr',ar:'الظهر',t:'12:31',s:'past'},
+ {fr:'ʿAṣr',ar:'العصر',t:'14:38',s:'cur'},
+ {fr:'Maghrib',ar:'المغرب',t:'16:54',s:''},
+ {fr:'ʿIchā',ar:'العشاء',t:'18:32',s:''},
+];
+const I={
+ bell:'<svg class="bell" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1z"/></svg>',
+ pin:'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2 2-5 3-5 7v10h10V10c0-4-3-5-5-7z"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg>',
+ qibla:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+ set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+};
+const status='<div class="status"><span>13:26</span><span>▾ ▴ ▮ 82%</span></div>';
+const nav=`<div class="nav"><div class="on">${I.home}Prières</div><div>${I.qibla}Qibla</div><div>${I.cal}Mois</div><div>${I.set}Réglages</div></div>`;
+const rows=(bell)=>P.map(p=>`<div class="row ${p.s}"><div class="n"><span class="fr">${p.fr}</span><span class="ar">${p.ar}</span></div><span class="t">${bell&&!p.s.includes('dot')?I.bell:''}${p.t}</span></div>`).join('');
+
+function ciel(m){
+  // sun arc: Fajr..Isha mapped on a half ellipse, sun at 13:26
+  const pts=[['06:28','F'],['08:12','C'],['12:31','D'],['14:38','A'],['16:54','M'],['18:32','I']];
+  const toMin=s=>{const[h,mm]=s.split(':');return +h*60+ +mm};
+  const a=toMin('06:28'),b=toMin('18:32');
+  const pos=t=>{const u=(toMin(t)-a)/(b-a);const th=Math.PI*(1-u);return[160+150*Math.cos(th),150-120*Math.sin(th)]};
+  const [sx,sy]=pos('13:26');
+  const dots=pts.map(([t])=>{const[x,y]=pos(t);return`<circle cx="${x}" cy="${y}" r="3.2" fill="#fff" opacity=".9"/>`}).join('');
+  const sun=m==='light'
+   ?`<circle cx="${sx}" cy="${sy}" r="16" fill="#fff6d6" opacity=".35"/><circle cx="${sx}" cy="${sy}" r="9" fill="#fff3c4"/>`
+   :`<circle cx="${sx}" cy="${sy}" r="15" fill="#f6d58b" opacity=".18"/><path d="M${sx+3} ${sy-9} a9 9 0 1 0 6 15 a7 7 0 1 1 -6 -15z" fill="#f6d58b"/>`;
+  let stars='';for(let i=0;i<55;i++){const x=(i*73)%360,y=(i*131)%420,r=(i%3?0.7:1.3);stars+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${0.3+(i%5)/8}"/>`}
+  return `<div class="phone ciel ${m}"><svg class="stars" viewBox="0 0 360 780">${stars}</svg>${status}
+  <div class="top"><div><div class="city">${I.pin}Lyon</div><div class="date">Samedi 19 décembre</div><div class="hijri">٨ رجب ١٤٤٨</div></div></div>
+  <div class="hero"><svg class="arc" viewBox="0 0 320 160"><path d="M10 150 A150 120 0 0 1 310 150" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 5"/>${dots}${sun}</svg>
+   <div class="next"><div class="k">Prochaine prière</div><div class="p">ʿAṣr<span>العصر</span></div><div class="c">dans <b>1 h 12</b> · 14:38</div></div></div>
+  <div class="list">${rows(true)}</div>${nav}</div>`;
+}
+
+function sobre(m){
+  return `<div class="phone sobre ${m}">${status}
+  <div class="top"><div><div class="brand">مَوْقُوتِي</div><div class="city" style="margin-top:2px">${I.pin}Lyon</div></div><div style="text-align:right"><div class="date">Sam. 19 déc.</div><div class="hijri">٨ رجب ١٤٤٨</div></div></div>
+  <div class="hero"><div class="k">Avant ʿAṣr</div><div class="big">1<small>h</small>12<small>min</small></div><div class="pn"><b>ʿAṣr</b> à 14:38 · العصر</div>
+   <div class="bar"><i></i></div><div class="bl"><span>Dhohr 12:31</span><span>ʿAṣr 14:38</span></div></div>
+  <div class="list">${rows(false)}</div>${nav}</div>`;
+}
+
+function mosq(m){
+  // 8-point star tile
+  const tile=`<pattern id="g${m}" width="60" height="60" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="15" y="15" width="30" height="30"/><rect x="15" y="15" width="30" height="30" transform="rotate(45 30 30)"/><circle cx="30" cy="30" r="6"/><path d="M0 0L15 15M60 0L45 15M0 60L15 45M60 60L45 45"/></g></pattern>`;
+  return `<div class="phone mosq ${m}"><svg class="pat" width="360" height="780"><defs>${tile}</defs><rect width="360" height="780" fill="url(#g${m})"/></svg>${status}
+  <div class="top"><div><div class="brand">مَوْقُوتِي</div><div class="city">${I.pin}Lyon</div></div><div style="text-align:right"><div class="date">Samedi 19 déc.</div><div class="hijri">٨ رجب ١٤٤٨</div></div></div>
+  <div class="hero"><svg class="arch" viewBox="0 0 308 230" preserveAspectRatio="none"><path d="M4 230 V96 C4 50 60 30 100 22 C130 16 146 8 154 2 C162 8 178 16 208 22 C248 30 304 50 304 96 V230 Z" fill="var(--card)"/><path d="M16 230 V100 C16 60 66 42 104 34 C132 28 146 20 154 14 C162 20 176 28 204 34 C242 42 292 60 292 100 V230" fill="none" stroke="var(--gold)" stroke-width="1.2" opacity=".8"/></svg>
+   <div class="hin"><div class="k">Prochaine prière</div><div class="p">العصر</div><div class="pf">ʿAṣr · 14:38</div><div class="c">01:12:08 <span>restantes</span></div></div></div>
+  <div class="list">${rows(true)}</div>${nav}</div>`;
+}
+
+const D=[['ciel','A · Ciel',ciel],['sobre','B · Sobre',sobre],['mosq','C · Mosquée',mosq]];
+const only=new URLSearchParams(location.search).get('only'); // e.g. ciel-dark
+if(only)document.body.classList.add('only');
+document.getElementById('board').innerHTML=D.filter(([k])=>!only||only.startsWith(k)).map(([k,name,f])=>{
+  const modes=only?[only.split('-')[1]]:['light','dark'];
+  return `<div class="col"><h2>${name}</h2><div class="pair">${modes.map(f).join('')}</div><div class="label">clair · sombre</div></div>`;
+}).join('');
+</script>
+</body>
+</html>
