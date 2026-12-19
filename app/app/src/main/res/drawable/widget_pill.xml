@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prochaine prière : pastille dorée, comme dans l'appli. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="0" android:startColor="#FFF6C56B" android:endColor="#FFF0A070" />
+    <corners android:radius="14dp" />
+</shape>

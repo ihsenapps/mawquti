@@ -33,6 +33,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import com.bdzapps.salat.R
 import com.bdzapps.salat.calc.DayTimes
 import com.bdzapps.salat.calc.Prayer
 import com.bdzapps.salat.data.AppSettings
@@ -44,33 +47,34 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
-val PrayerFr = mapOf(
-    Prayer.Fajr to "Fajr", Prayer.Sunrise to "Chourouq", Prayer.Dhuhr to "Dhohr", Prayer.Asr to "ʿAṣr",
-    Prayer.Sunset to "Coucher du soleil", Prayer.Maghrib to "Maghrib", Prayer.Isha to "ʿIchā",
-    Prayer.Midnight to "Milieu de la nuit", Prayer.Tahajjud to "Dernier tiers",
-)
 val PrayerAr = mapOf(
     Prayer.Fajr to "الفجر", Prayer.Sunrise to "الشروق", Prayer.Dhuhr to "الظهر", Prayer.Asr to "العصر",
     Prayer.Sunset to "الغروب", Prayer.Maghrib to "المغرب", Prayer.Isha to "العشاء",
     Prayer.Midnight to "منتصف الليل", Prayer.Tahajjud to "الثلث الأخير",
 )
 
-private val hhmm = DateTimeFormatter.ofPattern("HH:mm")
+/** Formats d'heure, avec les chiffres de la langue (arabes orientaux, persans, bengalis…). */
+private var hhmm: Pair<Locale, DateTimeFormatter>? = null
+private fun hhmm(): DateTimeFormatter {
+    val loc = Locale.getDefault()
+    return hhmm?.takeIf { it.first == loc }?.second
+        ?: DateTimeFormatter.ofPattern("HH:mm", loc).withDecimalStyle(java.time.format.DecimalStyle.of(loc)).also { hhmm = loc to it }
+}
 fun fmt(ms: Double): String =
-    if (ms.isNaN()) "--:--" else Instant.ofEpochMilli(ms.toLong()).atZone(ZoneId.systemDefault()).format(hhmm)
+    if (ms.isNaN()) "--:--" else Instant.ofEpochMilli(ms.toLong()).atZone(ZoneId.systemDefault()).format(hhmm())
 
-/** « 1 h 12 », « 12 min 05 s ». */
-fun countdown(ms: Long): String {
+/** « 1 h 12 », « 12 min 05 s » (selon la langue). */
+fun countdown(ctx: android.content.Context, ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
-    val h = s / 3600
-    val m = (s % 3600) / 60
-    return if (h > 0) "$h h ${"%02d".format(m)}" else "$m min ${"%02d".format(s % 60)} s"
+    val h = (s / 3600).toInt()
+    val m = ((s % 3600) / 60).toInt()
+    return if (h > 0) ctx.getString(R.string.countdown_hm, h, m) else ctx.getString(R.string.countdown_ms, m, (s % 60).toInt())
 }
 
-fun frenchDate(d: LocalDate): String {
-    val day = d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.FRENCH).replaceFirstChar { it.uppercase() }
-    val month = d.month.getDisplayName(TextStyle.FULL, Locale.FRENCH)
-    return "$day ${d.dayOfMonth} $month"
+/** « Samedi 19 décembre », dans la langue de l'interface. */
+fun longDate(ctx: android.content.Context, d: LocalDate): String {
+    val loc = ctx.resources.configuration.locales[0]
+    return DateTimeFormatter.ofPattern(ctx.getString(R.string.date_pattern), loc).withDecimalStyle(java.time.format.DecimalStyle.of(loc)).format(d).replaceFirstChar { it.uppercase(loc) }
 }
 
 class NextPrayer(val prayer: Prayer, val time: Double)
@@ -124,12 +128,12 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Pin, null, tint = pal.onSky.copy(alpha = 0.8f), modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(settings.cityName ?: "Lieu non réglé", style = q(13f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.85f))
+                    Text(settings.cityName ?: stringResource(R.string.place_unset), style = q(13f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.85f))
                 }
-                Text(frenchDate(date), style = q(17f, FontWeight.Bold), color = pal.onSky)
+                Text(longDate(LocalContext.current, date), style = q(17f, FontWeight.Bold), color = pal.onSky)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(Hijri.arabic(hijri), style = ar(17f), color = pal.onSky.copy(alpha = 0.9f))
-                    Text("  ·  " + Hijri.french(hijri), style = q(12f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.75f))
+                    if (!isArabicUi()) Text("  ·  " + Hijri.local(LocalContext.current, hijri), style = q(12f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.75f))
                 }
             }
         }
@@ -146,15 +150,20 @@ fun HomeScreen(
             }
             Column(Modifier.fillMaxWidth().padding(top = 62.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (next != null) {
-                    Text("PROCHAINE PRIÈRE", style = q(12f, FontWeight.Bold).copy(letterSpacing = androidx.compose.ui.unit.TextUnit(2f, androidx.compose.ui.unit.TextUnitType.Sp)), color = pal.onSky.copy(alpha = 0.9f))
+                    Text(stringResource(R.string.next_prayer), style = q(12f, FontWeight.Bold).copy(letterSpacing = androidx.compose.ui.unit.TextUnit(2f, androidx.compose.ui.unit.TextUnitType.Sp)), color = pal.onSky.copy(alpha = 0.9f))
                     Row {
-                        Text(PrayerFr.getValue(next.prayer), style = q(40f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.alignByBaseline())
-                        Spacer(Modifier.width(14.dp))
+                        if (!isArabicUi()) {
+                            Text(prayerName(next.prayer), style = q(40f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.alignByBaseline())
+                            Spacer(Modifier.width(14.dp))
+                        }
                         Text(PrayerAr.getValue(next.prayer), style = ar(42f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.alignByBaseline())
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text("dans ", style = q(15f, FontWeight.Medium), color = pal.onSky)
-                        Text(countdown(next.time.toLong() - now), style = q(22f, FontWeight.Bold), color = pal.onSky)
+                        val before = stringResource(R.string.in_before)
+                        val after = stringResource(R.string.in_after)
+                        if (before.isNotEmpty()) Text(before, style = q(15f, FontWeight.Medium), color = pal.onSky)
+                        Text(countdown(LocalContext.current, next.time.toLong() - now), style = q(22f, FontWeight.Bold), color = pal.onSky)
+                        if (after.isNotEmpty()) Text(after, style = q(15f, FontWeight.Medium), color = pal.onSky)
                         Text("  ·  ${fmt(next.time)}", style = q(15f, FontWeight.Medium), color = pal.onSky)
                     }
                 }
@@ -185,8 +194,8 @@ fun HomeScreen(
             Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (date == today) DayButton(Icons.ChevronRight, "Lendemain", iconAfter = true) { onDate(today.plusDays(1)) }
-            else DayButton(Icons.ChevronLeft, "Aujourd'hui") { onDate(today) }
+            if (date == today) DayButton(Icons.ChevronRight, stringResource(R.string.tomorrow), iconAfter = true) { onDate(today.plusDays(1)) }
+            else DayButton(Icons.ChevronLeft, stringResource(R.string.today)) { onDate(today) }
         }
     }
 }
@@ -204,12 +213,15 @@ private fun PrayerRow(p: Prayer, t: Double, cur: Boolean, past: Boolean, alarm: 
     ) {
         // français · arabe (aligné à droite) · cloche · heure, sur une même ligne de base
         Row(Modifier.weight(1f)) {
-            Text(PrayerFr.getValue(p), style = q(16f, FontWeight.Bold), color = fg, maxLines = 1, modifier = Modifier.alignByBaseline())
-            Text(PrayerAr.getValue(p), style = ar(17f), color = fg.copy(alpha = 0.85f), textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.weight(1f).alignByBaseline())
+            if (isArabicUi()) Text(PrayerAr.getValue(p), style = ar(18f, FontWeight.Bold), color = fg, maxLines = 1, modifier = Modifier.weight(1f).alignByBaseline())
+            else {
+                Text(prayerName(p), style = q(16f, FontWeight.Bold), color = fg, maxLines = 1, modifier = Modifier.alignByBaseline())
+                Text(PrayerAr.getValue(p), style = ar(17f), color = fg.copy(alpha = 0.85f), textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.weight(1f).alignByBaseline())
+            }
             Box(Modifier.width(34.dp).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
                 when {
-                    alarm.sound -> Icon(Icons.Speaker, "Adhan", tint = fg.copy(alpha = 0.7f), modifier = Modifier.size(17.dp))
-                    alarm.notify -> Icon(Icons.Bell, "Notification", tint = fg.copy(alpha = 0.6f), modifier = Modifier.size(15.dp))
+                    alarm.sound -> Icon(Icons.Speaker, stringResource(R.string.cd_adhan), tint = fg.copy(alpha = 0.7f), modifier = Modifier.size(17.dp))
+                    alarm.notify -> Icon(Icons.Bell, stringResource(R.string.cd_notification), tint = fg.copy(alpha = 0.6f), modifier = Modifier.size(15.dp))
                 }
             }
             Text(fmt(t), style = q(18f, FontWeight.Bold), color = fg, textAlign = TextAlign.End, modifier = Modifier.width(58.dp).alignByBaseline())
@@ -252,11 +264,11 @@ private fun Welcome(onImport: () -> Unit) {
         Text("كِتَابًا مَّوْقُوتًا", style = ar(18f), color = pal.cardTextMuted)
         Spacer(Modifier.height(14.dp))
         Text(
-            "Pour commencer, importe ta configuration depuis une sauvegarde (par exemple le fichier exporté par al-azan : Réglages > Sauvegarde > Exporter les données).",
+            stringResource(R.string.welcome_text),
             style = q(15f, FontWeight.Medium), color = pal.cardText, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
-        PillButton("Importer une sauvegarde", onClick = onImport)
+        PillButton(stringResource(R.string.import_backup), onClick = onImport)
     }
 }
 

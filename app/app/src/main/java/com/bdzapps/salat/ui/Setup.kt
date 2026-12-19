@@ -42,10 +42,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.bdzapps.salat.R
 import com.bdzapps.salat.calc.Madhab
 import com.bdzapps.salat.calc.Methods
 import com.bdzapps.salat.calc.Prayer
-import com.bdzapps.salat.calc.methodByKey
 import com.bdzapps.salat.data.AppSettings
 import com.bdzapps.salat.data.City
 import com.bdzapps.salat.data.Geo
@@ -114,8 +115,8 @@ fun AlarmRows(s: AppSettings, prayers: List<Prayer> = Prayer.entries, onSettings
         val a = s.alarm(p)
         val mode = if (a.sound) 2 else if (a.notify) 1 else 0
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(PrayerFr.getValue(p), style = q(14f, FontWeight.Bold), color = pal.cardText, maxLines = 1, modifier = Modifier.weight(1f))
-            Segmented(listOf("Rien", "Notif.", "Adhan"), mode, Modifier.width(210.dp)) { i ->
+            Text(prayerName(p), style = q(14f, FontWeight.Bold), color = pal.cardText, maxLines = 1, modifier = Modifier.weight(1f))
+            Segmented(listOf(stringResource(R.string.alarm_none), stringResource(R.string.alarm_notif), stringResource(R.string.alarm_adhan)), mode, Modifier.width(210.dp)) { i ->
                 val v = when (i) { 0 -> PrayerAlarm(); 1 -> PrayerAlarm(notify = true); else -> PrayerAlarm(notify = true, sound = true) }
                 onSettings(s.copy(alarms = s.alarms + (p to v)))
             }
@@ -126,12 +127,12 @@ fun AlarmRows(s: AppSettings, prayers: List<Prayer> = Prayer.entries, onSettings
 @Composable
 fun MadhabRow(s: AppSettings, onSettings: (AppSettings) -> Unit) {
     val pal = LocalPalette.current
-    Text("Heure de ʿAṣr", style = q(14f, FontWeight.Bold), color = pal.cardText)
+    Text(stringResource(R.string.asr_time), style = q(14f, FontWeight.Bold), color = pal.cardText)
     Text(
-        "Majorité (mālikī, chāfiʿī, ḥanbalī) : ombre égale à l'objet. Ḥanafī : ombre double, ʿAṣr plus tard.",
+        stringResource(R.string.madhab_hint),
         style = q(12f, FontWeight.Medium), color = pal.cardTextMuted, modifier = Modifier.padding(bottom = 6.dp),
     )
-    Segmented(listOf("Majorité", "Ḥanafī"), if (s.calc.madhab == Madhab.Hanafi) 1 else 0, Modifier.fillMaxWidth()) { i ->
+    Segmented(listOf(stringResource(R.string.madhab_majority), stringResource(R.string.madhab_hanafi)), if (s.calc.madhab == Madhab.Hanafi) 1 else 0, Modifier.fillMaxWidth()) { i ->
         onSettings(s.copy(calc = s.calc.copy(madhab = if (i == 1) Madhab.Hanafi else Madhab.Shafi)))
     }
 }
@@ -158,17 +159,17 @@ fun PlacePicker(locate: Locate, onPick: (Place) -> Unit, modifier: Modifier = Mo
     }
 
     Column(modifier) {
-        PillButton(if (busy) "Recherche de ta position…" else "Me localiser") {
+        PillButton(stringResource(if (busy) R.string.locating else R.string.locate_me)) {
             if (busy) return@PillButton
             busy = true; error = null
             locate(false) { pos ->
                 if (pos == null) {
                     busy = false
-                    error = "Position introuvable : vérifie que la localisation est activée, ou cherche ta ville ci-dessous."
+                    error = ctx.getString(R.string.locate_failed)
                 } else scope.launch {
                     val c = withContext(Dispatchers.Default) { Geo.nearest(ctx, pos.first, pos.second) }
                     busy = false
-                    onPick(Place(c?.name ?: "Ma position", pos.first, pos.second, c?.country))
+                    onPick(Place(c?.name ?: ctx.getString(R.string.my_position), pos.first, pos.second, c?.country))
                 }
             }
         }
@@ -178,7 +179,7 @@ fun PlacePicker(locate: Locate, onPick: (Place) -> Unit, modifier: Modifier = Mo
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.card)
                 .border(1.dp, pal.cardBorder, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 13.dp),
         ) {
-            if (query.isEmpty()) Text("…ou cherche ta ville", style = q(16f, FontWeight.Medium), color = pal.cardTextMuted)
+            if (query.isEmpty()) Text(stringResource(R.string.search_city), style = q(16f, FontWeight.Medium), color = pal.cardTextMuted)
             BasicTextField(
                 query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 textStyle = q(16f, FontWeight.Bold).copy(color = pal.cardText), cursorBrush = SolidColor(pal.cardText),
@@ -186,7 +187,7 @@ fun PlacePicker(locate: Locate, onPick: (Place) -> Unit, modifier: Modifier = Mo
         }
         Spacer(Modifier.height(8.dp))
         if (searching && query.length >= 2 && results.isEmpty())
-            Text("Chargement des villes…", style = q(14f, FontWeight.Medium), color = pal.onSky, modifier = Modifier.padding(4.dp))
+            Text(stringResource(R.string.loading_cities), style = q(14f, FontWeight.Medium), color = pal.onSky, modifier = Modifier.padding(4.dp))
         LazyColumn(
             Modifier.fillMaxWidth().weight(1f, fill = false).clip(RoundedCornerShape(16.dp))
                 .background(if (results.isEmpty()) androidx.compose.ui.graphics.Color.Transparent else pal.card),
@@ -221,9 +222,9 @@ fun MethodList(selected: String?, country: String?, onPick: (String) -> Unit, mo
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(m.label, style = q(15f, FontWeight.Bold), color = if (on) pal.currentText else pal.cardText)
+                    Text(methodLabel(m.key), style = q(15f, FontWeight.Bold), color = if (on) pal.currentText else pal.cardText)
                     if (m.key == rec) Text(
-                        "conseillée" + (country?.let { " pour : " + countryName(it) } ?: ""),
+                        country?.let { stringResource(R.string.recommended_for, countryName(it)) } ?: stringResource(R.string.recommended),
                         style = q(12f, FontWeight.Bold), color = if (on) pal.currentText else pal.accent,
                     )
                 }
@@ -240,7 +241,7 @@ fun SubPage(title: String, onBack: () -> Unit, content: @Composable androidx.com
     BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp).imePadding()) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.ChevronLeft, "Retour", tint = pal.onSky, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(50)).clickable(onClick = onBack).padding(4.dp))
+            Icon(Icons.ChevronLeft, stringResource(R.string.back), tint = pal.onSky, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(50)).clickable(onClick = onBack).padding(4.dp))
             Spacer(Modifier.width(6.dp))
             Text(title, style = q(24f, FontWeight.Bold), color = pal.onSky)
         }
@@ -273,9 +274,9 @@ fun Onboarding(initial: AppSettings, locate: Locate, onImport: () -> Unit, onDon
         }
         when (step) {
             1 -> {
-                StepTitle("Où es-tu ?", "La position sert seulement au calcul des heures et de la qibla ; elle reste sur le téléphone.")
+                StepTitle(stringResource(R.string.where_title), stringResource(R.string.where_hint))
                 Text(
-                    "J'ai une sauvegarde à importer ›", style = q(14f, FontWeight.Bold), color = pal.onSky,
+                    stringResource(R.string.have_backup), style = q(14f, FontWeight.Bold), color = pal.onSky,
                     textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                     modifier = Modifier.offset(y = (-4).dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onImport).padding(vertical = 4.dp).padding(bottom = 8.dp),
                 )
@@ -286,20 +287,20 @@ fun Onboarding(initial: AppSettings, locate: Locate, onImport: () -> Unit, onDon
                 }, modifier = Modifier.weight(1f))
             }
             2 -> {
-                StepTitle("Méthode de calcul", "📍 ${s.cityName}. La méthode conseillée est déjà choisie : change-la si ta mosquée en suit une autre.")
+                StepTitle(stringResource(R.string.method_title), stringResource(R.string.method_hint, s.cityName ?: ""))
                 MethodList(s.calc.methodKey, s.country, onPick = { s = s.copy(calc = s.calc.copy(methodKey = it)) }, modifier = Modifier.weight(1f))
                 Spacer(Modifier.height(10.dp))
                 SetupCard { MadhabRow(s) { s = it } }
                 Spacer(Modifier.height(10.dp))
-                PillButton("Continuer", Modifier.padding(bottom = 12.dp)) { step = 3 }
+                PillButton(stringResource(R.string.continue_), Modifier.padding(bottom = 12.dp)) { step = 3 }
             }
             else -> {
-                StepTitle("Alarmes", "Pour chaque prière : rien, une notification, ou l'adhan. Tu pourras changer ça dans Réglages.")
+                StepTitle(stringResource(R.string.alarms_title), stringResource(R.string.alarms_hint))
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     SetupCard { AlarmRows(s, listOf(Prayer.Fajr, Prayer.Sunrise, Prayer.Dhuhr, Prayer.Asr, Prayer.Maghrib, Prayer.Isha)) { s = it } }
                 }
                 Spacer(Modifier.height(10.dp))
-                PillButton("Terminer", Modifier.padding(bottom = 12.dp)) { onDone(s) }
+                PillButton(stringResource(R.string.finish), Modifier.padding(bottom = 12.dp)) { onDone(s) }
             }
         }
     }
@@ -320,7 +321,7 @@ fun AdjustRow(label: String, value: Double, onChange: (Double) -> Unit) {
         Text(label, style = q(14f, FontWeight.Bold), color = pal.cardText, modifier = Modifier.weight(1f))
         for ((sym, d) in listOf("−" to -1.0, "+" to 1.0)) {
             if (d > 0) Text(
-                (if (value > 0) "+" else "") + "${value.toInt()} min", style = q(14f, FontWeight.Bold), color = pal.cardText,
+                stringResource(R.string.minutes_fmt, (if (value > 0) "+" else "") + String.format("%d", value.toInt())), style = q(14f, FontWeight.Bold), color = pal.cardText,
                 textAlign = TextAlign.Center, modifier = Modifier.width(72.dp),
             )
             Text(
@@ -332,4 +333,3 @@ fun AdjustRow(label: String, value: Double, onChange: (Double) -> Unit) {
     }
 }
 
-fun methodLabel(key: String?) = methodByKey(key)?.label ?: "—"

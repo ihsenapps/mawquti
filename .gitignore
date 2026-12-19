@@ -9,3 +9,6 @@ local.properties
 
 # espace de travail (caches Gradle, références, exports personnels, captures de test)
 tmp/
+
+# clé de signature des versions publiées (à sauvegarder, ne jamais publier)
+keystore/

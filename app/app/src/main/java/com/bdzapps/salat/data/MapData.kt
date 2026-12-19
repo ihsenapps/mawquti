@@ -155,8 +155,12 @@ object LocalPlan {
         return Shape(t, pts.toFloatArray(), name?.takeIf { t == ROAD_MAJOR || t == ROAD_MINOR || t == RIVER })
     }
 
-    /** Télécharge (réseau, à appeler hors du fil principal) et enregistre le plan autour du point. */
-    fun download(ctx: Context, lat: Double, lng: Double): Plan {
+    /**
+     * Télécharge (réseau, à appeler hors du fil principal) et enregistre le plan autour du point.
+     * alive : faux quand l'écran est quitté, on abandonne alors au plus vite.
+     */
+    fun download(ctx: Context, lat: Double, lng: Double, alive: () -> Boolean = { true }): Plan {
+        fun check() { if (!alive()) throw java.util.concurrent.CancellationException("abandon") }
         val around = { r: Int -> "(around:$r,$lat,$lng)" }
         val query = """
             [out:json][timeout:60][maxsize:60000000];
@@ -176,9 +180,11 @@ object LocalPlan {
         // le serveur public est souvent saturé (429, 502, 503, 504) : on réessaie en espaçant
         val attempts = servers.flatMap { s -> List(4) { s } }
         for ((n, server) in attempts.withIndex()) {
-            if (n > 0) Thread.sleep(listOf(0L, 4_000L, 10_000L, 20_000L)[n % 4])
+            if (n > 0) repeat((listOf(0L, 4_000L, 10_000L, 20_000L)[n % 4] / 500).toInt()) { check(); Thread.sleep(500) }
+            check()
+            var c: HttpURLConnection? = null
             try {
-                val c = URL(server).openConnection() as HttpURLConnection
+                c = URL(server).openConnection() as HttpURLConnection
                 c.requestMethod = "POST"
                 c.doOutput = true
                 c.connectTimeout = 20_000
@@ -197,7 +203,8 @@ object LocalPlan {
                     while (r.hasNext()) {
                         if (r.nextName() != "elements") { r.skipValue(); continue }
                         r.beginArray()
-                        while (r.hasNext()) readWay(r)?.let { shapes += it }
+                        var k = 0
+                        while (r.hasNext()) { if (++k % 2000 == 0) check(); readWay(r)?.let { shapes += it } }
                         r.endArray()
                     }
                     r.endObject()
@@ -205,9 +212,13 @@ object LocalPlan {
                 // bâtiments et eau d'abord, routes par-dessus
                 shapes.sortBy { when (it.type) { GREEN -> 0; WATER -> 1; RIVER -> 2; BUILDING -> 3; RAIL -> 4; PATH -> 5; ROAD_MINOR -> 6; ROAD_MAJOR -> 7; else -> 8 } }
                 return Plan(lat, lng, System.currentTimeMillis(), shapes).also { save(ctx, it) }
+            } catch (e: java.util.concurrent.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 android.util.Log.w("Mawquti", "plan : échec sur $server", e)
                 last = e
+            } finally {
+                c?.disconnect()
             }
         }
         throw last ?: Exception("échec")

@@ -24,7 +24,8 @@ import com.bdzapps.salat.R
 import com.bdzapps.salat.calc.Prayer
 import com.bdzapps.salat.data.Prefs
 import com.bdzapps.salat.ui.PrayerAr
-import com.bdzapps.salat.ui.PrayerFr
+import com.bdzapps.salat.ui.Lang
+import com.bdzapps.salat.ui.prayerRes
 import com.bdzapps.salat.ui.fmt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,19 +37,20 @@ object Notifs {
     const val ID_ADHAN = 10
     const val ID_NOTIFY = 11
 
-    fun channels(ctx: Context) {
+    fun channels(base: Context) {
+        val ctx = Lang.wrap(base)
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CH_ADHAN, "Adhan", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "L'adhan à l'heure de la prière (le son est joué par l'appli)"
+            NotificationChannel(CH_ADHAN, ctx.getString(R.string.ch_adhan), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = ctx.getString(R.string.ch_adhan_desc)
                 setSound(null, null)
                 enableVibration(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_NOTIFY, "Heure de la prière", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Notification silencieuse à l'heure de la prière"
+            NotificationChannel(CH_NOTIFY, ctx.getString(R.string.ch_prayer), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = ctx.getString(R.string.ch_prayer_desc)
                 setSound(null, null)
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 400)
@@ -56,13 +58,17 @@ object Notifs {
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_TRACE, "Après l'adhan", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Rappel discret de la prière qui vient d'être annoncée"
+            NotificationChannel(CH_TRACE, ctx.getString(R.string.ch_trace), NotificationManager.IMPORTANCE_LOW).apply {
+                description = ctx.getString(R.string.ch_trace_desc)
             },
         )
     }
 
-    fun title(p: Prayer) = "${PrayerFr.getValue(p)} · ${PrayerAr.getValue(p)}"
+    fun title(base: Context, p: Prayer): String {
+        val ctx = Lang.wrap(base)
+        val name = ctx.getString(prayerRes(p))
+        return if (Lang.current(ctx) == "ar") PrayerAr.getValue(p) else "$name · ${PrayerAr.getValue(p)}"
+    }
 
     fun openApp(ctx: Context): PendingIntent = PendingIntent.getActivity(
         ctx, 3, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -73,8 +79,8 @@ object Notifs {
     fun prayerTime(ctx: Context, p: Prayer, time: Long, quiet: Boolean = false) {
         val b = Notification.Builder(ctx, if (quiet) CH_TRACE else CH_NOTIFY)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(title(p))
-            .setContentText("C'est l'heure · ${fmt(time.toDouble())}")
+            .setContentTitle(title(ctx, p))
+            .setContentText(Lang.wrap(ctx).getString(R.string.notif_time, fmt(time.toDouble())))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(openApp(ctx))
             .setAutoCancel(true)
@@ -111,6 +117,7 @@ class AlarmReceiver : BroadcastReceiver() {
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Scheduler.schedule(ctx)
+        com.bdzapps.salat.widget.PrayerWidget.update(ctx)
     }
 }
 
@@ -141,6 +148,8 @@ class AdhanService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             finish(); return START_NOT_STICKY
@@ -159,13 +168,13 @@ class AdhanService : Service() {
         )
         val n = Notification.Builder(this, Notifs.CH_ADHAN)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(Notifs.title(p))
-            .setContentText("Adhan · ${fmt(time.toDouble())}")
+            .setContentTitle(Notifs.title(this, p))
+            .setContentText(getString(R.string.notif_adhan, fmt(time.toDouble())))
             .setCategory(Notification.CATEGORY_ALARM)
             .setFullScreenIntent(full, true)
             .setContentIntent(full)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "Arrêter", stopPi).build())
+            .addAction(Notification.Action.Builder(null, getString(R.string.stop), stopPi).build())
             .setDeleteIntent(stopPi)
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -182,15 +191,22 @@ class AdhanService : Service() {
         player?.release()
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mawquti:adhan").apply { acquire(10 * 60_000L) }
         val vol = Prefs.load(this).adhanVolume / 100f
-        player = MediaPlayer().apply {
-            setAudioAttributes(
-                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
-            )
-            resources.openRawResourceFd(R.raw.adhan_madinah).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
-            setVolume(vol, vol)
-            setOnCompletionListener { finish() }
-            prepare()
-            start()
+        // en cas d'échec de lecture, on arrête tout (sinon service et réveil restent jusqu'à 10 min)
+        player = try {
+            MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
+                )
+                resources.openRawResourceFd(R.raw.adhan_madinah).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+                setVolume(vol, vol)
+                setOnCompletionListener { finish() }
+                setOnErrorListener { _, what, extra -> Log.w("Mawquti", "adhan : erreur $what/$extra"); finish(); true }
+                prepare()
+                start()
+            }
+        } catch (e: Exception) {
+            Log.w("Mawquti", "adhan : lecture impossible", e)
+            finish(); return
         }
         startedAt = System.currentTimeMillis()
         // Les boutons de volume arrêtent l'adhan. 1) Session média « à distance » : Android lui

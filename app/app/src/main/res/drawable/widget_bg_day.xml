@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fond du widget le jour (ciel bleu, assez foncé pour le texte blanc). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="270" android:startColor="#FF4A8BD4" android:endColor="#FF3567A8" />
+    <corners android:radius="24dp" />
+</shape>

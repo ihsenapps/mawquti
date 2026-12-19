@@ -15,6 +15,20 @@ import org.json.JSONObject
 /** Automatique : clair du Chourouq au Maghrib, sombre sinon. */
 enum class ThemeMode { Auto, Light, Dark }
 
+/** Fond du widget : ciel automatique (jour / nuit), toujours sombre, toujours clair. */
+enum class WidgetBg { Auto, Dark, Light }
+
+/** Personnalisation du widget d'écran d'accueil. */
+data class WidgetStyle(
+    val bg: WidgetBg = WidgetBg.Auto,
+    /** opacité du fond, 0 (transparent) à 100 */
+    val opacity: Int = 100,
+    val city: Boolean = true,
+    val gregorian: Boolean = true,
+    val hijri: Boolean = true,
+    val sunrise: Boolean = true,
+)
+
 /** Ce que l'utilisateur veut pour une prière. */
 data class PrayerAlarm(val notify: Boolean = false, val sound: Boolean = false)
 
@@ -28,6 +42,9 @@ data class AppSettings(
     val alarms: Map<Prayer, PrayerAlarm> = emptyMap(),
     /** volume de l'adhan, 0 à 100 */
     val adhanVolume: Int = 70,
+    /** langue de l'interface (code ISO) ; null = celle du téléphone */
+    val language: String? = null,
+    val widget: WidgetStyle = WidgetStyle(),
 ) {
     fun alarm(p: Prayer) = alarms[p] ?: PrayerAlarm()
 }
@@ -62,6 +79,10 @@ object Prefs {
         })
         put("midnightAdj", c.midnightAdjustment); put("hijriAdj", c.hijriDateAdjustment)
         put("city", a.cityName); put("country", a.country); put("theme", a.theme.name); put("adhanVolume", a.adhanVolume)
+        put("language", a.language)
+        val w = a.widget
+        put("widget", JSONObject().put("bg", w.bg.name).put("opacity", w.opacity).put("city", w.city)
+            .put("gregorian", w.gregorian).put("hijri", w.hijri).put("sunrise", w.sunrise))
         put("hidden", a.hidden.joinToString(",") { it.key })
         put("alarms", JSONObject().apply {
             a.alarms.forEach { (p, v) -> put(p.key, JSONObject().put("notify", v.notify).put("sound", v.sound)) }
@@ -94,6 +115,15 @@ object Prefs {
             country = o.optString("country").ifEmpty { null },
             theme = ThemeMode.entries.firstOrNull { it.name == o.optString("theme") } ?: ThemeMode.Auto,
             adhanVolume = o.optInt("adhanVolume", 70),
+            language = o.optString("language").ifEmpty { null },
+            widget = (o.optJSONObject("widget") ?: JSONObject()).let { w ->
+                WidgetStyle(
+                    bg = WidgetBg.entries.firstOrNull { it.name == w.optString("bg") } ?: WidgetBg.Auto,
+                    opacity = w.optInt("opacity", 100).coerceIn(0, 100),
+                    city = w.optBoolean("city", true), hijri = w.optBoolean("hijri", true),
+                    gregorian = w.optBoolean("gregorian", true), sunrise = w.optBoolean("sunrise", true),
+                )
+            },
             hidden = o.optString("hidden").split(',').mapNotNull { k -> Prayer.entries.firstOrNull { it.key == k } }.toSet(),
             alarms = Prayer.entries.mapNotNull { p ->
                 alarmsO.optJSONObject(p.key)?.let { p to PrayerAlarm(it.optBoolean("notify"), it.optBoolean("sound")) }

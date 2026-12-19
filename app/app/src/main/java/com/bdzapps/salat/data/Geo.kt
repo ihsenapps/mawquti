@@ -14,10 +14,11 @@ class City(val name: String, val lat: Double, val lng: Double, val country: Stri
 }
 
 fun countryName(code: String): String =
-    Locale("", code).getDisplayCountry(Locale.FRENCH).ifEmpty { code }
+    Locale("", code).getDisplayCountry(Locale.getDefault()).ifEmpty { code }
 
 object Geo {
-    @Volatile private var cities: List<City>? = null
+    /** Gardée tant qu'Android a de la mémoire à revendre (≈ 30 Mo) ; sinon relue au besoin. */
+    @Volatile private var cities: java.lang.ref.SoftReference<List<City>>? = null
     private val marks = Regex("\\p{M}+")
 
     private fun norm(s: String): String =
@@ -26,8 +27,8 @@ object Geo {
         .replace('-', ' ').replace('’', '\'').trim()
 
     /** Charge la base (≈ 140 000 villes) ; à appeler hors du fil principal. Les noms sont normalisés une fois pour toutes. */
-    fun load(ctx: Context): List<City> = cities ?: synchronized(this) {
-        cities ?: ctx.assets.open("cities.txt").bufferedReader().useLines { lines ->
+    fun load(ctx: Context): List<City> = cities?.get() ?: synchronized(this) {
+        cities?.get() ?: ctx.assets.open("cities.txt").bufferedReader().useLines { lines ->
             lines.mapNotNull { l ->
                 val p = l.split('|')
                 if (p.size != 5) null
@@ -40,7 +41,7 @@ object Geo {
                     City(p[0], p[2].toDouble(), p[3].toDouble(), p[4], keys)
                 }
             }.toList()
-        }.also { cities = it }
+        }.also { cities = java.lang.ref.SoftReference(it) }
     }
 
     /** Recherche tolérante (accents, majuscules) ; les noms exacts d'abord. Annulable. */

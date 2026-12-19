@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aperçu du widget (sélecteur de widgets), horaires d'exemple. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/p_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- fond : image séparée pour pouvoir régler son opacité -->
+    <ImageView android:id="@+id/p_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/widget_bg_night" android:importantForAccessibility="no" />
+  <LinearLayout android:id="@+id/p_content" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="4dp">
+    <LinearLayout android:id="@+id/p_header" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp">
+        <TextView android:id="@+id/p_city" android:text="Paris" android:layout_width="wrap_content" android:layout_height="15dp"
+            android:gravity="center_vertical" android:maxEms="10" android:textColor="#D9FFFFFF" android:maxLines="1"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="11sp"
+            android:ellipsize="end" android:textAlignment="viewStart" />
+        <TextView android:id="@+id/p_dates" android:text="19/12 · 10 Rajab 1448" android:layout_width="0dp" android:layout_height="15dp"
+            android:layout_weight="1" android:gravity="end|center_vertical"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="11sp"
+            android:textColor="#D9FFFFFF" android:maxLines="1" android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:id="@+id/p_cell_0" android:layout_width="0dp" android:layout_height="match_parent" android:paddingTop="1dp" android:paddingBottom="1dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_marginStart="1dp" android:layout_marginEnd="1dp" android:layout_marginTop="3dp" android:layout_marginBottom="1dp"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/p_name_0" android:text="@string/p_fajr" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"
+                android:textColor="#E6FFFFFF" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="12sp" />
+            <TextView android:id="@+id/p_time_0" android:text="07:22" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3"
+                android:textColor="#FFFFFFFF" android:textStyle="bold" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="17sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/p_cell_1" android:background="@drawable/widget_pill_past" android:layout_width="0dp" android:layout_height="match_parent" android:paddingTop="1dp" android:paddingBottom="1dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_marginStart="1dp" android:layout_marginEnd="1dp" android:layout_marginTop="3dp" android:layout_marginBottom="1dp"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/p_name_1" android:text="@string/ps_sunrise" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"
+                android:textColor="#E6FFFFFF" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="12sp" />
+            <TextView android:id="@+id/p_time_1" android:text="08:40" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3"
+                android:textColor="#FFFFFFFF" android:textStyle="bold" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="17sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/p_cell_2" android:background="@drawable/widget_pill" android:layout_width="0dp" android:layout_height="match_parent" android:paddingTop="1dp" android:paddingBottom="1dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_marginStart="1dp" android:layout_marginEnd="1dp" android:layout_marginTop="3dp" android:layout_marginBottom="1dp"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/p_name_2" android:text="@string/p_dhuhr" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"
+                android:textColor="#FF2A2010" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="12sp" />
+            <TextView android:id="@+id/p_time_2" android:text="12:48" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3"
+                android:textColor="#FF2A2010" android:textStyle="bold" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="17sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/p_cell_3" android:layout_width="0dp" android:layout_height="match_parent" android:paddingTop="1dp" android:paddingBottom="1dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_marginStart="1dp" android:layout_marginEnd="1dp" android:layout_marginTop="3dp" android:layout_marginBottom="1dp"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/p_name_3" android:text="@string/p_asr" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"
+                android:textColor="#E6FFFFFF" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="12sp" />
+            <TextView android:id="@+id/p_time_3" android:text="14:38" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3"
+                android:textColor="#FFFFFFFF" android:textStyle="bold" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="17sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/p_cell_4" android:layout_width="0dp" android:layout_height="match_parent" android:paddingTop="1dp" android:paddingBottom="1dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_marginStart="1dp" android:layout_marginEnd="1dp" android:layout_marginTop="3dp" android:layout_marginBottom="1dp"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/p_name_4" android:text="@string/ps_maghrib" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"
+                android:textColor="#E6FFFFFF" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="12sp" />
+            <TextView android:id="@+id/p_time_4" android:text="16:55" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3"
+                android:textColor="#FFFFFFFF" android:textStyle="bold" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="17sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/p_cell_5" android:layout_width="0dp" android:layout_height="match_parent" android:paddingTop="1dp" android:paddingBottom="1dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_marginStart="1dp" android:layout_marginEnd="1dp" android:layout_marginTop="3dp" android:layout_marginBottom="1dp"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/p_name_5" android:text="@string/p_isha" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"
+                android:textColor="#E6FFFFFF" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="12sp" />
+            <TextView android:id="@+id/p_time_5" android:text="18:13" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3"
+                android:textColor="#FFFFFFFF" android:textStyle="bold" android:maxLines="1" android:gravity="center"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="17sp" />
+        </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

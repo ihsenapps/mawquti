@@ -49,12 +49,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.bdzapps.salat.R
 import com.bdzapps.salat.calc.Coordinates
 import com.bdzapps.salat.data.LocalPlan
 import com.bdzapps.salat.data.Plan
 import com.bdzapps.salat.data.Shape
 import com.bdzapps.salat.data.World
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -328,15 +331,15 @@ fun QiblaMap(home: Coordinates, dirDeg: Double, locate: Locate, modifier: Modifi
                 drawLine(col.label, Offset(x0 + len * scale, y0 - 5f * px), Offset(x0 + len * scale, y0), strokeWidth = 2.5f * px)
             }
             // nord, échelle, crédits, boutons
-            Text("N ↑", style = q(14f, FontWeight.Bold), color = col.label,
+            Text(ctx.resources.getStringArray(R.array.cardinals)[0] + " ↑", style = q(14f, FontWeight.Bold), color = col.label,
                 modifier = Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(50)).background(col.land.copy(alpha = 0.8f)).padding(horizontal = 8.dp, vertical = 3.dp))
             Text(scaleLabel, style = q(12f, FontWeight.Bold), color = col.label, modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 20.dp))
-            Text(if (usePlan) "© contributeurs OpenStreetMap · Natural Earth" else "Natural Earth",
+            Text(if (usePlan) stringResource(R.string.osm_credit) else "Natural Earth",
                 style = q(10f, FontWeight.Medium), color = col.label.copy(alpha = 0.75f),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp))
             Column(Modifier.align(Alignment.TopEnd).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.End) {
-                MapChip("Ma position") { scale = near; origin = Offset(wPx / 2, hPx / 2) }
-                MapChip("La Mecque") {
+                MapChip(stringResource(R.string.my_position)) { scale = near; origin = Offset(wPx / 2, hPx / 2) }
+                MapChip(stringResource(R.string.mecca)) {
                     scale = far
                     val k = paths?.kaaba ?: Offset.Zero
                     origin = Offset(wPx / 2, hPx / 2) - k * (far / 2)
@@ -367,18 +370,18 @@ fun QiblaMap(home: Coordinates, dirDeg: Double, locate: Locate, modifier: Modifi
             if (phase != 0) Working(phase)
             else if (pp == null || !usePlan) {
                 Text(
-                    "Si la boussole se trompe, oriente-toi avec les rues : télécharge une fois le plan de ton quartier.",
+                    stringResource(R.string.map_hint),
                     style = q(13f, FontWeight.Medium), color = pal.onSky, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 )
-                PillButton(if (netOk) "Télécharger le plan autour de moi" else "Ouvrir les autorisations", onClick = start)
+                PillButton(stringResource(if (netOk) R.string.download_plan else R.string.open_permissions), onClick = start)
             } else {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Plan du quartier du " + DateTimeFormatter.ofPattern("d/MM/yyyy").format(Instant.ofEpochMilli(pp.time).atZone(ZoneId.systemDefault())),
+                        stringResource(R.string.plan_of, DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.SHORT).withDecimalStyle(java.time.format.DecimalStyle.ofDefaultLocale()).format(Instant.ofEpochMilli(pp.time).atZone(ZoneId.systemDefault()))),
                         style = q(13f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.85f), modifier = Modifier.weight(1f),
                     )
                     Text(
-                        "Mettre à jour", style = q(13f, FontWeight.Bold), color = pal.onSky,
+                        stringResource(R.string.update), style = q(13f, FontWeight.Bold), color = pal.onSky,
                         modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, pal.onSky.copy(alpha = 0.5f), RoundedCornerShape(50))
                             .clickable(onClick = start).padding(horizontal = 12.dp, vertical = 6.dp),
                     )
@@ -409,14 +412,13 @@ private fun Working(phase: Int) {
         androidx.compose.material3.CircularProgressIndicator(Modifier.size(26.dp), color = pal.currentText, strokeWidth = 3.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            if (phase == 2) Text("✓ Position trouvée", style = q(13f, FontWeight.Bold), color = pal.currentText.copy(alpha = 0.9f))
+            if (phase == 2) Text(stringResource(R.string.position_found), style = q(13f, FontWeight.Bold), color = pal.currentText.copy(alpha = 0.9f))
             Text(
-                if (phase == 1) "Recherche de ta position GPS…" else "Téléchargement du plan…",
+                stringResource(if (phase == 1) R.string.gps_searching else R.string.downloading_plan),
                 style = q(15f, FontWeight.Bold), color = pal.currentText,
             )
             Text(
-                if (phase == 1) "Ça peut prendre 1 à 2 min : mets-toi près d'une fenêtre ou dehors."
-                else "Le serveur de cartes est parfois chargé : ça peut prendre une minute.",
+                stringResource(if (phase == 1) R.string.gps_wait_hint else R.string.server_busy_hint),
                 style = q(12f, FontWeight.Medium), color = pal.currentText.copy(alpha = 0.85f),
             )
         }
@@ -429,15 +431,16 @@ private fun download(
     located: () -> Unit, ok: (Plan) -> Unit, fail: (String, Boolean) -> Unit,
 ) {
     locate(true) { pos ->
-        if (pos == null) { fail("Position introuvable : le GPS n'a pas répondu. Réessaie près d'une fenêtre ou dehors.", false); return@locate }
+        if (pos == null) { fail(ctx.getString(R.string.gps_failed), false); return@locate }
         located()
         scope.launch {
-            val r = withContext(Dispatchers.IO) { runCatching { LocalPlan.download(ctx, pos.first, pos.second) } }
+            val r = withContext(Dispatchers.IO) { runCatching { LocalPlan.download(ctx, pos.first, pos.second) { isActive } } }
+            if (!isActive) return@launch
             r.onSuccess(ok).onFailure { e ->
                 // nom de serveur introuvable : pas de réseau, ou autorisation « Réseau » coupée (GrapheneOS…)
                 if (e is java.net.UnknownHostException || e is SecurityException)
-                    fail("Pas d'accès à Internet. Si ta connexion marche, active l'autorisation « Réseau » de Mawqūtī.", true)
-                else fail("Téléchargement impossible : réessaie dans un moment.", false)
+                    fail(ctx.getString(R.string.no_internet), true)
+                else fail(ctx.getString(R.string.download_failed), false)
             }
         }
     }

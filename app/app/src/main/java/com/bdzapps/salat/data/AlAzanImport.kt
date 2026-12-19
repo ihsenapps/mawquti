@@ -17,7 +17,7 @@ import org.json.JSONObject
  * (Réglages > Sauvegarde > Exporter les données).
  */
 object AlAzanImport {
-    class Invalid(msg: String) : Exception(msg)
+    class Invalid(val res: Int, val arg: String = "") : Exception()
 
     private fun JSONObject.state(key: String): JSONObject? = optJSONObject(key)?.optJSONObject("state")
     private fun JSONObject.num(k: String): Double? {
@@ -38,8 +38,8 @@ object AlAzanImport {
     }
 
     fun parse(text: String, current: AppSettings): AppSettings {
-        val root = runCatching { JSONObject(text) }.getOrElse { throw Invalid("Ce fichier n'est pas un export d'al-azan.") }
-        val c = root.state("CALC_SETTINGS_STORAGE") ?: throw Invalid("Ce fichier ne contient pas les réglages de calcul d'al-azan.")
+        val root = runCatching { JSONObject(text) }.getOrElse { throw Invalid(com.bdzapps.salat.R.string.imp_not_alazan) }
+        val c = root.state("CALC_SETTINGS_STORAGE") ?: throw Invalid(com.bdzapps.salat.R.string.imp_no_calc)
 
         val loc = c.optJSONObject("LOCATION")
         val lat = loc?.num("lat") ?: c.num("LOCATION_LAT")
@@ -51,7 +51,7 @@ object AlAzanImport {
             ?: loc?.optJSONObject("city")?.optString("country")?.ifEmpty { null }
 
         val method = c.optString("CALCULATION_METHOD_KEY").ifEmpty { null }
-        if (methodByKey(method) == null) throw Invalid("Méthode de calcul inconnue : $method")
+        if (methodByKey(method) == null) throw Invalid(com.bdzapps.salat.R.string.imp_unknown_method, method ?: "")
 
         val calc = CalcSettings(
             latitude = lat, longitude = long, methodKey = method,

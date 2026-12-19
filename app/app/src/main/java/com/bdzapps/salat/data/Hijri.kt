@@ -43,6 +43,16 @@ object Hijri {
     fun arDigits(n: Int) = n.toString().map { '٠' + (it - '0') }.joinToString("")
 
     fun arabic(h: HDate) = "${arDigits(h.day)} ${monthsAr[h.month - 1]} ${arDigits(h.year)}"
-    fun monthFr(m: Int) = monthsFr[m - 1]
-    fun french(h: HDate) = "${h.day} ${monthsFr[h.month - 1]} ${h.year}"
+    /** Nom du mois dans la langue de l'interface (le français a sa propre graphie, les autres viennent d'ICU). */
+    fun monthName(ctx: android.content.Context, m: Int): String {
+        val loc = ctx.resources.configuration.locales[0]
+        return when (loc.language) {
+            "fr" -> monthsFr[m - 1]
+            "ar" -> monthsAr[m - 1]
+            else -> android.icu.text.DateFormatSymbols(IslamicCalendar(android.icu.util.ULocale.forLocale(loc)), android.icu.util.ULocale.forLocale(loc))
+                .getMonths(android.icu.text.DateFormatSymbols.STANDALONE, android.icu.text.DateFormatSymbols.WIDE)[m - 1]
+        }
+    }
+    fun local(ctx: android.content.Context, h: HDate) =
+        "${String.format("%d", h.day)} ${monthName(ctx, h.month)} ${String.format("%d", h.year)}"
 }

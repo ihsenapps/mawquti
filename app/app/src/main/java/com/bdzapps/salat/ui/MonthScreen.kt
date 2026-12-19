@@ -30,6 +30,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import com.bdzapps.salat.R
 import com.bdzapps.salat.calc.Prayer
 import com.bdzapps.salat.calc.computeDay
 import com.bdzapps.salat.data.AppSettings
@@ -39,16 +42,14 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-private val ShortFr = mapOf(
-    Prayer.Fajr to "Fajr", Prayer.Sunrise to "Chour.", Prayer.Dhuhr to "Dhohr", Prayer.Asr to "ʿAṣr",
-    Prayer.Sunset to "Couch.", Prayer.Maghrib to "Magh.", Prayer.Isha to "ʿIchā",
-    Prayer.Midnight to "Mi-nuit", Prayer.Tahajjud to "Tiers",
-)
 
 /** Toutes les heures d'un mois hégirien, visibles sans défiler. */
 @Composable
 fun MonthScreen(settings: AppSettings, today: LocalDate, onPick: (LocalDate) -> Unit) {
     val pal = LocalPalette.current
+    val ctx = LocalContext.current
+    val loc = ctx.resources.configuration.locales[0]
+    val arUi = isArabicUi()
     val calc = settings.calc
     val adj = calc.hijriDateAdjustment
     // un jour quelconque du mois hégirien affiché
@@ -66,11 +67,11 @@ fun MonthScreen(settings: AppSettings, today: LocalDate, onPick: (LocalDate) -> 
         }.toList()
     }
     val h = Hijri.of(start, adj)
-    fun gm(d: LocalDate) = d.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.FRENCH)
+    fun gm(d: LocalDate) = d.month.getDisplayName(TextStyle.FULL_STANDALONE, loc)
     val gregRange = when {
-        start.month == end.month -> gm(start) + " ${start.year}"
-        start.year == end.year -> gm(start) + " – " + gm(end) + " ${end.year}"
-        else -> gm(start) + " ${start.year} – " + gm(end) + " ${end.year}"
+        start.month == end.month -> gm(start) + String.format(" %d", start.year)
+        start.year == end.year -> gm(start) + " – " + gm(end) + String.format(" %d", end.year)
+        else -> gm(start) + String.format(" %d – ", start.year) + gm(end) + String.format(" %d", end.year)
     }
 
     Column(
@@ -87,23 +88,25 @@ fun MonthScreen(settings: AppSettings, today: LocalDate, onPick: (LocalDate) -> 
         Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row {
-                    Text(Hijri.monthFr(h.month) + " ${h.year}", style = q(21f, FontWeight.Bold), color = pal.onSky, maxLines = 1, modifier = Modifier.alignByBaseline())
-                    Spacer(Modifier.width(10.dp))
-                    Text(Hijri.monthAr(h.month), style = ar(23f, FontWeight.Bold), color = pal.onSky, maxLines = 1, modifier = Modifier.alignByBaseline())
+                    if (!arUi) {
+                        Text(Hijri.monthName(ctx, h.month) + " " + String.format("%d", h.year), style = q(21f, FontWeight.Bold), color = pal.onSky, maxLines = 1, modifier = Modifier.alignByBaseline())
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Text(Hijri.monthAr(h.month) + if (arUi) " " + Hijri.arDigits(h.year) else "", style = ar(23f, FontWeight.Bold), color = pal.onSky, maxLines = 1, modifier = Modifier.alignByBaseline())
                 }
                 Text(gregRange, style = q(13f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.85f))
             }
             if (!thisMonth) {
                 Text(
-                    "Ce mois", style = q(12f, FontWeight.Bold), color = pal.onSky,
+                    stringResource(R.string.this_month), style = q(12f, FontWeight.Bold), color = pal.onSky,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.2f))
                         .clickable { anchor = today }.padding(horizontal = 10.dp, vertical = 6.dp),
                 )
                 Spacer(Modifier.width(6.dp))
             }
-            Arrow(Icons.ChevronLeft, "Mois précédent", prev)
+            Arrow(Icons.ChevronLeft, stringResource(R.string.prev_month), prev)
             Spacer(Modifier.width(6.dp))
-            Arrow(Icons.ChevronRight, "Mois suivant", next)
+            Arrow(Icons.ChevronRight, stringResource(R.string.next_month), next)
         }
 
         // ---- tableau
@@ -114,11 +117,14 @@ fun MonthScreen(settings: AppSettings, today: LocalDate, onPick: (LocalDate) -> 
                 .padding(horizontal = 6.dp, vertical = 4.dp),
         ) {
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Jour", style = q(11f, FontWeight.Bold), color = pal.cardTextMuted, modifier = Modifier.weight(1.75f).padding(start = 6.dp))
+                Text(stringResource(R.string.day), style = q(11f, FontWeight.Bold), color = pal.cardTextMuted, modifier = Modifier.weight(1.75f).padding(start = 6.dp))
                 for (p in cols) {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(ShortFr.getValue(p), style = q(11f, FontWeight.Bold), color = pal.cardTextMuted, maxLines = 1)
-                        Text(PrayerAr.getValue(p), style = ar(11f), color = pal.cardTextMuted, maxLines = 1)
+                        if (arUi) Text(PrayerAr.getValue(p), style = ar(12f, FontWeight.Bold), color = pal.cardTextMuted, maxLines = 1)
+                        else {
+                            Text(stringResource(prayerShortRes(p)), style = q(11f, FontWeight.Bold), color = pal.cardTextMuted, maxLines = 1)
+                            Text(PrayerAr.getValue(p), style = ar(11f), color = pal.cardTextMuted, maxLines = 1)
+                        }
                     }
                 }
             }
@@ -145,14 +151,14 @@ fun MonthScreen(settings: AppSettings, today: LocalDate, onPick: (LocalDate) -> 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(Modifier.weight(1.75f).padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("$hd", style = q(14f, FontWeight.Bold), color = fg, modifier = Modifier.width(21.dp))
+                        Text(String.format("%d", hd), style = q(14f, FontWeight.Bold), color = fg, modifier = Modifier.width(21.dp))
                         Box(Modifier.width(9.dp)) {
                             if (white) Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(Color(0xFFFFFBEF)).border(1.dp, fg.copy(alpha = 0.45f), RoundedCornerShape(50)))
                         }
                         Text(
                             // le 1er du mois grégorien (et le 1er jour affiché) : le mois à la place du jour de semaine
-                            if (date.dayOfMonth == 1 || date == start) "${date.dayOfMonth} " + date.month.getDisplayName(TextStyle.SHORT, Locale.FRENCH)
-                            else date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.FRENCH).take(3) + " ${date.dayOfMonth}",
+                            if (date.dayOfMonth == 1 || date == start) String.format("%d ", date.dayOfMonth) + date.month.getDisplayName(TextStyle.SHORT, loc)
+                            else date.dayOfWeek.getDisplayName(TextStyle.SHORT, loc).let { w -> if (w.first().code < 0x250) w.take(4).trimEnd('.') else w } + String.format(" %d", date.dayOfMonth),
                             style = q(10f, FontWeight.Medium), color = fg.copy(alpha = 0.65f), maxLines = 1,
                         )
                     }

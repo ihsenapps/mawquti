@@ -31,7 +31,11 @@ import com.bdzapps.salat.ui.LocalPalette
 import com.bdzapps.salat.ui.MawqutiTheme
 import com.bdzapps.salat.ui.Phase
 import com.bdzapps.salat.ui.PrayerAr
-import com.bdzapps.salat.ui.PrayerFr
+import com.bdzapps.salat.ui.Lang
+import com.bdzapps.salat.ui.prayerName
+import com.bdzapps.salat.ui.isArabicUi
+import com.bdzapps.salat.R
+import androidx.compose.ui.res.stringResource
 import com.bdzapps.salat.ui.SkyBackground
 import com.bdzapps.salat.ui.ar
 import com.bdzapps.salat.ui.fmt
@@ -39,6 +43,8 @@ import com.bdzapps.salat.ui.q
 
 /** Écran plein écran pendant l'adhan, même téléphone verrouillé. */
 class AlarmActivity : ComponentActivity() {
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(Lang.wrap(base))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -61,19 +67,19 @@ class AlarmActivity : ComponentActivity() {
                         Modifier.fillMaxSize().padding(30.dp),
                         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("C'EST L'HEURE DE", style = q(14f, FontWeight.Bold), color = pal.onSky.copy(alpha = 0.85f))
+                        Text(stringResource(R.string.its_time_for), style = q(14f, FontWeight.Bold), color = pal.onSky.copy(alpha = 0.85f))
                         Text(PrayerAr.getValue(p), style = ar(64f, FontWeight.Bold), color = pal.onSky)
-                        Text(PrayerFr.getValue(p), style = q(30f, FontWeight.Bold), color = pal.onSky)
+                        if (!isArabicUi()) Text(prayerName(p), style = q(30f, FontWeight.Bold), color = pal.onSky)
                         Text(fmt(time.toDouble()), style = q(22f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.85f))
                         Spacer(Modifier.height(60.dp))
                         Text(
-                            "Arrêter", style = q(20f, FontWeight.Bold), color = pal.currentText,
+                            stringResource(R.string.stop), style = q(20f, FontWeight.Bold), color = pal.currentText,
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(pal.current))
                                 .clickable { AdhanService.stop(this@AlarmActivity) }
                                 .padding(horizontal = 46.dp, vertical = 16.dp),
                         )
                         Spacer(Modifier.height(14.dp))
-                        Text("ou appuie sur un bouton de volume", style = q(13f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.7f))
+                        Text(stringResource(R.string.or_volume), style = q(13f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.7f))
                     }
                 }
             }

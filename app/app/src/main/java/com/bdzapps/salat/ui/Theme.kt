@@ -104,8 +104,9 @@ fun ar(size: Float, weight: FontWeight = FontWeight.Normal) =
     TextStyle(fontFamily = Naskh, fontWeight = weight, fontSize = androidx.compose.ui.unit.TextUnit(size, androidx.compose.ui.unit.TextUnitType.Sp))
 
 /** Icône à traits (chemins SVG 24×24 de la maquette). */
-fun strokeIcon(name: String, vararg paths: String, filled: Boolean = false): ImageVector {
-    val b = ImageVector.Builder(name, androidx.compose.ui.unit.Dp(24f), androidx.compose.ui.unit.Dp(24f), 24f, 24f)
+fun strokeIcon(name: String, vararg paths: String, filled: Boolean = false, mirror: Boolean = false): ImageVector {
+    // mirror : retournée dans les langues écrites de droite à gauche
+    val b = ImageVector.Builder(name, androidx.compose.ui.unit.Dp(24f), androidx.compose.ui.unit.Dp(24f), 24f, 24f, autoMirror = mirror)
     for (d in paths) {
         val nodes = addPathNodes(d)
         if (filled) b.addPath(nodes, fill = SolidColor(Color.Black))
@@ -128,6 +129,6 @@ object Icons {
     val Bell = strokeIcon("bell", "M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1z", filled = true)
     val Speaker = strokeIcon("speaker", "M4 9h4l5-4v14l-5-4H4z", "M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12")
     val Pin = strokeIcon("pin", "M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z", filled = true)
-    val ChevronLeft = strokeIcon("left", "M15 6l-6 6 6 6")
-    val ChevronRight = strokeIcon("right", "M9 6l6 6-6 6")
+    val ChevronLeft = strokeIcon("left", "M15 6l-6 6 6 6", mirror = true)
+    val ChevronRight = strokeIcon("right", "M9 6l6 6-6 6", mirror = true)
 }

@@ -14,7 +14,7 @@ RUN := docker run --rm -u $(shell id -u):$(shell id -g) \
 	-e ANDROID_USER_HOME=/cache/home/.android -e GRADLE_OPTS=-Duser.home=/cache/home \
 	-v $(CURDIR):/w -v $(CACHE):/cache -w /w/app $(IMG)
 
-.PHONY: ref test apk install clean
+.PHONY: ref test apk release install clean
 
 ## Horaires de référence calculés par le code JavaScript d'origine (adhan-extended + al-azan)
 ref:
@@ -32,6 +32,16 @@ apk:
 	$(RUN) gradle --no-daemon -q assembleDebug
 	cp app/app/build/outputs/apk/debug/app-debug.apk $(APK)
 	@echo "APK prêt : $(APK)"
+
+## APK de version, signé (clé dans keystore/), dans ../release/mawquti/
+VERSION := $(shell sed -n 's/.*versionName = "\(.*\)"/\1/p' app/app/build.gradle.kts)
+RELEASE := $(CURDIR)/../release/mawquti/mawquti-$(VERSION).apk
+release:
+	@test -f keystore/keystore.properties || { echo "keystore/keystore.properties manquant"; exit 1; }
+	mkdir -p $(CACHE)/home $(CACHE)/gradle $(dir $(RELEASE))
+	$(RUN) gradle --no-daemon -q assembleRelease
+	cp app/app/build/outputs/apk/release/app-release.apk $(RELEASE)
+	@echo "APK de version : $(RELEASE)"
 
 ## Installe l'APK sur le téléphone branché en USB
 install:

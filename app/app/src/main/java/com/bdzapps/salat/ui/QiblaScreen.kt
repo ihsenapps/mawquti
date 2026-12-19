@@ -43,6 +43,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.bdzapps.salat.R
 import com.bdzapps.salat.calc.Coordinates
 import com.bdzapps.salat.calc.qibla
 import com.bdzapps.salat.data.AppSettings
@@ -62,8 +64,8 @@ fun distanceToKaaba(c: Coordinates): Double {
     return 2 * r * asin(sqrt(a))
 }
 
-private val cardinal = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
-private fun cardinalOf(deg: Double) = cardinal[((deg + 22.5) / 45).toInt() % 8]
+/** « 2 345 » : distance arrondie, avec séparateur de milliers de la langue. */
+fun kmText(km: Double): String = java.text.NumberFormat.getIntegerInstance().format(km.roundToInt())
 
 /** Cap du téléphone (degrés depuis le nord vrai), lu par le capteur de rotation. */
 @Composable
@@ -71,7 +73,10 @@ private fun rememberHeading(c: Coordinates?): Pair<Float?, Int> {
     val ctx = LocalContext.current
     var heading by remember { mutableStateOf<Float?>(null) }
     var accuracy by remember { mutableStateOf(SensorManager.SENSOR_STATUS_UNRELIABLE) }
-    DisposableEffect(c) {
+    // capteur coupé dès que l'appli n'est plus visible
+    val started = rememberStarted()
+    DisposableEffect(c, started) {
+        if (!started) return@DisposableEffect onDispose { }
         val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val sensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         // déclinaison magnétique : différence entre le nord magnétique et le nord vrai
@@ -104,10 +109,11 @@ private fun rememberHeading(c: Coordinates?): Pair<Float?, Int> {
 @Composable
 fun QiblaScreen(settings: AppSettings, locate: Locate) {
     val pal = LocalPalette.current
+    val ctx = LocalContext.current
     val c = settings.calc.let { if (it.latitude != null && it.longitude != null) Coordinates(it.latitude, it.longitude) else null }
     if (c == null) {
         Column(Modifier.fillMaxSize().padding(30.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Règle d'abord ton lieu (Réglages)", style = q(18f, FontWeight.Bold), color = pal.onSky, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.set_place_first), style = q(18f, FontWeight.Bold), color = pal.onSky, textAlign = TextAlign.Center)
         }
         return
     }
@@ -127,14 +133,16 @@ fun QiblaScreen(settings: AppSettings, locate: Locate) {
     var mapMode by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Qibla", style = q(28f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.alignByBaseline())
-            Spacer(Modifier.width(10.dp))
+            if (!isArabicUi()) {
+                Text(stringResource(R.string.tab_qibla), style = q(28f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.alignByBaseline())
+                Spacer(Modifier.width(10.dp))
+            }
             Text("القبلة", style = ar(26f, FontWeight.Bold), color = pal.onSky.copy(alpha = 0.9f), modifier = Modifier.weight(1f).alignByBaseline())
-            Segmented(listOf("Boussole", "Carte"), if (mapMode) 1 else 0, Modifier.width(190.dp)) { mapMode = it == 1 }
+            Segmented(listOf(stringResource(R.string.compass), stringResource(R.string.map)), if (mapMode) 1 else 0, Modifier.width(190.dp)) { mapMode = it == 1 }
         }
         if (mapMode) {
             Text(
-                "${dir.roundToInt()}° ${cardinalOf(dir)} · ${"%,d".format(distanceToKaaba(c).roundToInt()).replace(',', ' ')} km de La Mecque",
+                stringResource(R.string.qibla_summary, dir.roundToInt(), cardinalOf(ctx, dir), kmText(distanceToKaaba(c))),
                 style = q(14f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp, bottom = 8.dp),
             )
             QiblaMap(c, dir, locate, Modifier.weight(1f).padding(bottom = 10.dp))
@@ -176,15 +184,15 @@ fun QiblaScreen(settings: AppSettings, locate: Locate) {
             }
         }
         Spacer(Modifier.height(18.dp))
-        Text("${dir.roundToInt()}° ${cardinalOf(dir)}", style = q(34f, FontWeight.Bold), color = pal.onSky)
-        Text("depuis le nord · ${"%,d".format(distanceToKaaba(c).roundToInt()).replace(',', ' ')} km de La Mecque", style = q(14f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.85f))
+        Text(String.format("%d° ", dir.roundToInt()) + cardinalOf(ctx, dir), style = q(34f, FontWeight.Bold), color = pal.onSky)
+        Text(stringResource(R.string.from_north_dist, kmText(distanceToKaaba(c))), style = q(14f, FontWeight.Medium), color = pal.onSky.copy(alpha = 0.85f))
         if (heading != null) {
             // fiabilité de la boussole (précision annoncée par le capteur)
             val (label, color) = when (accuracy) {
-                SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> "bonne" to Color(0xFF5BC27A)
-                SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> "moyenne" to Color(0xFFF6C56B)
-                SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "faible" to Color(0xFFF08A5D)
-                else -> "non fiable" to Color(0xFFE0604F)
+                SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> R.string.rel_good to Color(0xFF5BC27A)
+                SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> R.string.rel_medium to Color(0xFFF6C56B)
+                SensorManager.SENSOR_STATUS_ACCURACY_LOW -> R.string.rel_low to Color(0xFFF08A5D)
+                else -> R.string.rel_unreliable to Color(0xFFE0604F)
             }
             Row(
                 Modifier.padding(top = 10.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.14f))
@@ -193,16 +201,16 @@ fun QiblaScreen(settings: AppSettings, locate: Locate) {
             ) {
                 Box(Modifier.size(10.dp).clip(RoundedCornerShape(50)).background(color))
                 Spacer(Modifier.width(8.dp))
-                Text("Fiabilité de la boussole : $label", style = q(14f, FontWeight.Bold), color = pal.onSky)
+                Text(stringResource(R.string.reliability, stringResource(label)), style = q(14f, FontWeight.Bold), color = pal.onSky)
             }
         }
         Spacer(Modifier.height(10.dp))
         Text(
             when {
-                heading == null -> "Pas de boussole sur cet appareil : tourne-toi de ${dir.roundToInt()}° depuis le nord."
-                aligned -> "Tu es face à la Qibla"
-                accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "Décris un 8 avec le téléphone pour la calibrer, ou utilise la Carte."
-                else -> "Tourne-toi jusqu'à ce que la Kaaba soit en haut"
+                heading == null -> stringResource(R.string.no_compass, dir.roundToInt())
+                aligned -> stringResource(R.string.facing)
+                accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW -> stringResource(R.string.calibrate)
+                else -> stringResource(R.string.turn_until)
             },
             style = q(15f, FontWeight.Bold), color = if (aligned) Color(0xFFF6C56B) else pal.onSky, textAlign = TextAlign.Center,
         )

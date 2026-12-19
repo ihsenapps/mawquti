@@ -35,6 +35,8 @@ import com.bdzapps.salat.ui.Perm
 import com.bdzapps.salat.ui.Perms
 
 class MainActivity : ComponentActivity() {
+    private companion object { const val EXTRA_TAB = "tab" }
+
     private var settings by mutableStateOf(AppSettings())
     private var message by mutableStateOf<String?>(null)
     private var next by mutableStateOf<NextAlarm?>(null)
@@ -47,11 +49,11 @@ class MainActivity : ComponentActivity() {
             val root = runCatching { org.json.JSONObject(text) }.getOrNull()
             if (root?.optString("app") == "mawquti") update(Prefs.fromJson(root.getJSONObject("settings")))
             else update(AlAzanImport.parse(text, settings))
-            "Configuration importée" + (settings.cityName?.let { " · $it" } ?: "")
+            getString(R.string.imported) + (settings.cityName?.let { " · $it" } ?: "")
         } catch (e: AlAzanImport.Invalid) {
-            e.message
+            getString(e.res, e.arg)
         } catch (e: Exception) {
-            "Impossible de lire ce fichier"
+            getString(R.string.read_error)
         }
     }
 
@@ -87,16 +89,25 @@ class MainActivity : ComponentActivity() {
         // une position récente (moins de 10 min) suffit
         if (last != null && System.currentTimeMillis() - last.time < 10 * 60_000) { deliver(last); return }
         // sans services Google, seul le GPS répond, parfois lentement : on attend jusqu'à 2 min
-        val handler = android.os.Handler(mainLooper)
-        lateinit var listener: LocationListener
-        val timeout = Runnable { lm.removeUpdates(listener); deliver(last) }
-        listener = LocationListener { l ->
-            lm.removeUpdates(listener); handler.removeCallbacks(timeout); deliver(l)
-        }
+        stopLocating()
+        val listener = LocationListener { l -> stopLocating(); deliver(l) }
+        val timeout = Runnable { stopLocating(); deliver(last) }
+        locating = listener to timeout
         for (p in listOf(provider, LocationManager.GPS_PROVIDER).distinct().filter { it in enabled }) {
             lm.requestLocationUpdates(p, 1000L, 0f, listener, mainLooper)
         }
         handler.postDelayed(timeout, 120_000)
+    }
+
+    private val handler by lazy { android.os.Handler(mainLooper) }
+    /** Recherche de position en cours : écouteur et minuterie d'abandon. */
+    private var locating: Pair<LocationListener, Runnable>? = null
+
+    private fun stopLocating() {
+        val (listener, timeout) = locating ?: return
+        locating = null
+        getSystemService(LocationManager::class.java).removeUpdates(listener)
+        handler.removeCallbacks(timeout)
     }
 
     private val exportFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -104,25 +115,43 @@ class MainActivity : ComponentActivity() {
         message = try {
             val o = org.json.JSONObject().put("app", "mawquti").put("version", 1).put("settings", Prefs.toJson(settings))
             contentResolver.openOutputStream(uri, "wt")!!.bufferedWriter().use { it.write(o.toString(2)) }
-            "Réglages exportés"
+            getString(R.string.exported)
         } catch (e: Exception) {
-            "Impossible d'écrire ce fichier"
+            getString(R.string.write_error)
         }
     }
 
     private fun reset() {
         getSharedPreferences("alarm_state", MODE_PRIVATE).edit().clear().apply()
         update(AppSettings())
-        message = "Tout est effacé"
+        message = getString(R.string.erased)
     }
 
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
 
     private fun update(s: AppSettings) {
+        val langChanged = s.language != settings.language
         settings = s
         Prefs.save(this, s)
         next = Scheduler.schedule(this, s)
+        com.bdzapps.salat.widget.PrayerWidget.update(this)
+        if (langChanged) { Notifs.channels(this); restartInSettings() }
     }
+
+    /**
+     * Nouvelle langue : on relance l'écran, ouvert sur les Réglages.
+     * (recreate() laissait des bandes opaques à la place des barres système transparentes)
+     */
+    private fun restartInSettings() {
+        // une tâche neuve (l'activité est en singleTask : sinon elle serait réutilisée puis fermée)
+        startActivity(
+            Intent(this, MainActivity::class.java).putExtra(EXTRA_TAB, com.bdzapps.salat.ui.Tab.Settings.name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+        @Suppress("DEPRECATION") overridePendingTransition(0, 0)
+    }
+
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(com.bdzapps.salat.ui.Lang.wrap(base))
 
     private fun refresh() {
         val nm = getSystemService(NotificationManager::class.java)
@@ -133,6 +162,7 @@ class MainActivity : ComponentActivity() {
             exact = Scheduler.canScheduleExact(this),
         )
         next = Scheduler.schedule(this, settings)
+        com.bdzapps.salat.widget.PrayerWidget.update(this)
     }
 
     private fun fix(p: Perm) {
@@ -151,12 +181,13 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         // Barres système transparentes, icônes claires : le ciel est toujours assez foncé en haut.
+        // (après super.onCreate : sinon, après recreate() au changement de langue, des bandes apparaissent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
-        super.onCreate(savedInstanceState)
         settings = Prefs.load(this)
         Notifs.channels(this)
         if (!settings.calc.isComplete) Thread { com.bdzapps.salat.data.Geo.load(applicationContext) }.start() // villes prêtes plus vite
@@ -179,6 +210,7 @@ class MainActivity : ComponentActivity() {
                 locate = ::locate,
                 onExport = { exportFile.launch("mawquti-reglages-${java.time.LocalDate.now()}.json") },
                 onReset = ::reset,
+                startTab = com.bdzapps.salat.ui.Tab.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_TAB) } ?: com.bdzapps.salat.ui.Tab.Prayers,
             )
         }
     }
@@ -194,5 +226,16 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+    }
+
+    /** L'appli quitte l'écran : on n'attend plus le GPS (batterie), on garde la dernière position connue. */
+    override fun onStop() {
+        locating?.second?.run()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        stopLocating(); locateCb = null
+        super.onDestroy()
     }
 }

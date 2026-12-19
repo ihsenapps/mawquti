@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,12 +17,27 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
-        resourceConfigurations += listOf("fr")
+        resourceConfigurations += listOf("en", "fr", "ar", "fa", "ur", "tr", "in", "hi", "de", "bs", "vi", "bn", "sw")
+    }
+
+    // clé de signature : keystore/ (hors git) ; sans elle, l'APK de version n'est pas signé
+    val ks = rootProject.file("../keystore/keystore.properties")
+    if (ks.exists()) {
+        val p = Properties().apply { ks.inputStream().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = rootProject.file("../keystore/" + p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (ks.exists()) signingConfig = signingConfigs.getByName("release")
         }
     }
 
