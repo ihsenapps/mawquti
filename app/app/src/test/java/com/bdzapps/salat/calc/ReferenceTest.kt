@@ -8,11 +8,11 @@ import java.time.LocalDate
 
 /**
  * Compare le calcul Kotlin au code JavaScript d'origine (adhan-extended + logique
- * d'al-azan) : référence produite par `make ref` dans tmp/ref-out/UTC.
+ * d'al-azan) : référence produite par `make ref` dans ../tmp/mawquti/ref-out/UTC.
  * Exigence : exactement le même instant, à la milliseconde, pour toutes les heures.
  */
 class ReferenceTest {
-    private val dir = File(System.getProperty("ref.dir") ?: "../../tmp/ref-out/UTC")
+    private val dir = File(System.getProperty("ref.dir") ?: "../../../tmp/mawquti/ref-out/UTC")
 
     private fun d(s: String) = if (s.isEmpty()) null else s.toDouble()
 

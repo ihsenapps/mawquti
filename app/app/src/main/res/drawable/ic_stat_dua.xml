@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône de notification « Du'a du jour » : deux mains levées et une étoile, monochrome. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:rotation="-8" android:pivotX="7.5" android:pivotY="21">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M5.8,21.5 L5.8,17.6 C4.9,16.7 4.4,15.6 4.4,14.2 L4.4,8.9 A2.7,2.7 0 0,1 9.8,8.9 L9.8,13.1 L10.9,12.2 C11.6,11.7 12.4,12.4 12,13.2 L10.2,17.2 L9.6,21.5 Z" />
+    </group>
+    <group android:scaleX="-1" android:pivotX="12">
+        <group android:rotation="-8" android:pivotX="7.5" android:pivotY="21">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M5.8,21.5 L5.8,17.6 C4.9,16.7 4.4,15.6 4.4,14.2 L4.4,8.9 A2.7,2.7 0 0,1 9.8,8.9 L9.8,13.1 L10.9,12.2 C11.6,11.7 12.4,12.4 12,13.2 L10.2,17.2 L9.6,21.5 Z" />
+        </group>
+    </group>
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12,1.4 L12.8,3.3 L14.8,4.1 L12.8,4.9 L12,6.8 L11.2,4.9 L9.2,4.1 L11.2,3.3 Z" />
+</vector>

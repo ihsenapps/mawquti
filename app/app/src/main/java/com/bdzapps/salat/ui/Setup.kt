@@ -315,13 +315,13 @@ private fun StepTitle(title: String, hint: String) {
 
 /** Réglage d'un ajustement en minutes : − valeur +. */
 @Composable
-fun AdjustRow(label: String, value: Double, onChange: (Double) -> Unit) {
+fun AdjustRow(label: String, value: Double, unit: Int = R.string.minutes_fmt, onChange: (Double) -> Unit) {
     val pal = LocalPalette.current
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = q(14f, FontWeight.Bold), color = pal.cardText, modifier = Modifier.weight(1f))
         for ((sym, d) in listOf("−" to -1.0, "+" to 1.0)) {
             if (d > 0) Text(
-                stringResource(R.string.minutes_fmt, (if (value > 0) "+" else "") + String.format("%d", value.toInt())), style = q(14f, FontWeight.Bold), color = pal.cardText,
+                stringResource(unit, (if (value > 0) "+" else "") + String.format("%d", value.toInt())), style = q(14f, FontWeight.Bold), color = pal.cardText,
                 textAlign = TextAlign.Center, modifier = Modifier.width(72.dp),
             )
             Text(

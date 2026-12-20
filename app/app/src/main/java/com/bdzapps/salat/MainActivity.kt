@@ -41,6 +41,20 @@ class MainActivity : ComponentActivity() {
     private var message by mutableStateOf<String?>(null)
     private var next by mutableStateOf<NextAlarm?>(null)
     private var perms by mutableStateOf(Perms())
+    /** Créneau à ouvrir dans le lecteur (appui sur une notification d'adhkar). */
+    private var openSlot by mutableStateOf<com.bdzapps.salat.data.Slot?>(null)
+
+    private fun readSlot(i: Intent?) {
+        i?.getStringExtra(com.bdzapps.salat.alarm.AdhkarAlarm.EXTRA_SLOT)?.let { n ->
+            openSlot = com.bdzapps.salat.data.Slot.entries.firstOrNull { it.name == n }
+            i.removeExtra(com.bdzapps.salat.alarm.AdhkarAlarm.EXTRA_SLOT)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readSlot(intent)
+    }
 
     private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -134,6 +148,7 @@ class MainActivity : ComponentActivity() {
         settings = s
         Prefs.save(this, s)
         next = Scheduler.schedule(this, s)
+        com.bdzapps.salat.alarm.AdhkarAlarm.schedule(this)
         com.bdzapps.salat.widget.PrayerWidget.update(this)
         if (langChanged) { Notifs.channels(this); restartInSettings() }
     }
@@ -162,6 +177,8 @@ class MainActivity : ComponentActivity() {
             exact = Scheduler.canScheduleExact(this),
         )
         next = Scheduler.schedule(this, settings)
+        com.bdzapps.salat.alarm.DuaScheduler.schedule(this)
+        com.bdzapps.salat.alarm.AdhkarAlarm.schedule(this)
         com.bdzapps.salat.widget.PrayerWidget.update(this)
     }
 
@@ -196,6 +213,7 @@ class MainActivity : ComponentActivity() {
         ) {
             askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        readSlot(intent)
         setContent {
             App(
                 settings = settings,
@@ -210,6 +228,8 @@ class MainActivity : ComponentActivity() {
                 locate = ::locate,
                 onExport = { exportFile.launch("mawquti-reglages-${java.time.LocalDate.now()}.json") },
                 onReset = ::reset,
+                openSlot = openSlot,
+                onSlotOpened = { openSlot = null },
                 startTab = com.bdzapps.salat.ui.Tab.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_TAB) } ?: com.bdzapps.salat.ui.Tab.Prayers,
             )
         }

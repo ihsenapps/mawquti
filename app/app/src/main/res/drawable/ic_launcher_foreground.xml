@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Mosquée (dôme de l'onglet Prières + deux minarets) devant le soleil couchant -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- arc du soleil -->
-    <path android:pathData="M30,70 A24,24 0 0,1 78,70"
-        android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round"
-        android:fillColor="#00000000" />
-    <!-- horizon -->
-    <path android:pathData="M28,74 H80" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2"
-        android:strokeLineCap="round" android:fillColor="#00000000" />
-    <!-- points des prières -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M30,70m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M78,70m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M37,53m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M71,53m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
-    <!-- soleil au zénith -->
-    <path android:fillColor="#FFFFF3C4" android:pathData="M54,46m-7,0a7,7 0 1,0 14,0a7,7 0 1,0 -14,0" />
+    <!-- soleil -->
+    <path android:fillColor="#FFFFD27A" android:pathData="M54,66m-26,0a26,26 0 1,0 52,0a26,26 0 1,0 -52,0" />
+    <!-- minarets -->
+    <path android:fillColor="#FF1E2B57" android:pathData="M33.8,44H38.2V80H33.8Z M33.8,44L36,37L38.2,44Z" />
+    <path android:fillColor="#FF1E2B57" android:pathData="M69.8,44H74.2V80H69.8Z M69.8,44L72,37L74.2,44Z" />
+    <!-- dôme et salle -->
+    <path android:fillColor="#FF1E2B57" android:pathData="M54,40.6c-4.8,4.8 -12,7.2 -12,16.8v24h24V57.4c0,-9.6 -7.2,-12 -12,-16.8z" />
+    <!-- porte -->
+    <path android:fillColor="#FFFFD27A" android:pathData="M49.2,81.4v-9.6a4.8,4.8 0 0,1 9.6,0v9.6z" />
+    <!-- sol -->
+    <path android:fillColor="#FF1E2B57" android:pathData="M0,80h108v28h-108z" />
     <!-- croissant -->
-    <path android:fillColor="#FFFFFFFF"
-        android:pathData="M58,30 A8,8 0 1,1 50,22 A6.2,6.2 0 1,0 58,30 Z" />
+    <path android:fillColor="#FF1E2B57" android:pathData="M55.33,27.2a3.8,3.8 0 1,0 2.47,6.65a3.04,3.04 0 1,1 -2.47,-6.65z" />
 </vector>

@@ -45,6 +45,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.bdzapps.salat.R
+import com.bdzapps.salat.data.Geo
+import kotlinx.coroutines.launch
 import com.bdzapps.salat.calc.Coordinates
 import com.bdzapps.salat.calc.qibla
 import com.bdzapps.salat.data.AppSettings
@@ -107,9 +109,10 @@ private fun rememberHeading(c: Coordinates?): Pair<Float?, Int> {
 }
 
 @Composable
-fun QiblaScreen(settings: AppSettings, locate: Locate) {
+fun QiblaScreen(settings: AppSettings, onSettings: (AppSettings) -> Unit, locate: Locate) {
     val pal = LocalPalette.current
     val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val c = settings.calc.let { if (it.latitude != null && it.longitude != null) Coordinates(it.latitude, it.longitude) else null }
     if (c == null) {
         Column(Modifier.fillMaxSize().padding(30.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -145,7 +148,16 @@ fun QiblaScreen(settings: AppSettings, locate: Locate) {
                 stringResource(R.string.qibla_summary, dir.roundToInt(), cardinalOf(ctx, dir), kmText(distanceToKaaba(c))),
                 style = q(14f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp, bottom = 8.dp),
             )
-            QiblaMap(c, dir, locate, Modifier.weight(1f).padding(bottom = 10.dp))
+            QiblaMap(
+                c, settings.cityName ?: stringResource(R.string.my_position), dir, locate,
+                onUseHere = { lat, lng ->
+                    scope.launch {
+                        val city = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { Geo.nearest(ctx, lat, lng) }
+                        onSettings(settings.withPlace(Place(city?.name ?: ctx.getString(R.string.my_position), lat, lng, city?.country)))
+                    }
+                },
+                modifier = Modifier.weight(1f).padding(bottom = 10.dp),
+            )
             return@Column
         }
         Spacer(Modifier.weight(1f))

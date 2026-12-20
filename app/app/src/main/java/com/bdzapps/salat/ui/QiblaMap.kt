@@ -154,7 +154,10 @@ private fun colors(dark: Boolean) = if (dark) MapColors(
 
 /** Carte de la qibla : monde embarqué + plan du quartier (si téléchargé). */
 @Composable
-fun QiblaMap(home: Coordinates, dirDeg: Double, locate: Locate, modifier: Modifier = Modifier) {
+fun QiblaMap(
+    home: Coordinates, homeName: String, dirDeg: Double, locate: Locate,
+    onUseHere: (lat: Double, lng: Double) -> Unit, modifier: Modifier = Modifier,
+) {
     val pal = LocalPalette.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -368,7 +371,22 @@ fun QiblaMap(home: Coordinates, dirDeg: Double, locate: Locate, modifier: Modifi
         }
         if (planLoaded) Column(Modifier.fillMaxWidth().height(130.dp), verticalArrangement = Arrangement.Center) {
             if (phase != 0) Working(phase)
-            else if (pp == null || !usePlan) {
+            else if (pp != null && !usePlan) {
+                // plan pris loin du lieu réglé (voyage, ou lieu jamais mis à jour) : on propose de suivre la position
+                Text(
+                    stringResource(R.string.plan_far, kmText(distanceKm(pp.lat, pp.lng, home.latitude, home.longitude)), homeName),
+                    style = q(13f, FontWeight.Medium), color = pal.onSky, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    PillButton(stringResource(R.string.use_my_position), Modifier.weight(1f)) { onUseHere(pp.lat, pp.lng) }
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.update), style = q(13f, FontWeight.Bold), color = pal.onSky,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, pal.onSky.copy(alpha = 0.5f), RoundedCornerShape(50))
+                            .clickable(onClick = start).padding(horizontal = 12.dp, vertical = 12.dp),
+                    )
+                }
+            } else if (pp == null) {
                 Text(
                     stringResource(R.string.map_hint),
                     style = q(13f, FontWeight.Medium), color = pal.onSky, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),

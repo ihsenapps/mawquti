@@ -29,6 +29,16 @@ data class WidgetStyle(
     val sunrise: Boolean = true,
 )
 
+/**
+ * Un son : aucun (vibration seule), son de notification du téléphone, adhan intégré,
+ * sonnerie du téléphone (`uri`) ou fichier copié dans l'appli (`uri` = chemin). `name` : nom affiché.
+ */
+enum class SoundKind { None, Default, Builtin, Tone, File }
+data class Sound(val kind: SoundKind, val uri: String? = null, val name: String? = null)
+
+/** Volume du téléphone que suit l'adhan. */
+enum class AdhanStream { Alarm, Ring, Media }
+
 /** Ce que l'utilisateur veut pour une prière. */
 data class PrayerAlarm(val notify: Boolean = false, val sound: Boolean = false)
 
@@ -42,6 +52,9 @@ data class AppSettings(
     val alarms: Map<Prayer, PrayerAlarm> = emptyMap(),
     /** volume de l'adhan, 0 à 100 */
     val adhanVolume: Int = 70,
+    val notifSound: Sound = Sound(SoundKind.None),
+    val adhanSound: Sound = Sound(SoundKind.Builtin),
+    val adhanStream: AdhanStream = AdhanStream.Alarm,
     /** langue de l'interface (code ISO) ; null = celle du téléphone */
     val language: String? = null,
     val widget: WidgetStyle = WidgetStyle(),
@@ -77,9 +90,11 @@ object Prefs {
             put("fajr", j.fajr); put("sunrise", j.sunrise); put("dhuhr", j.dhuhr); put("asr", j.asr)
             put("sunset", j.sunset); put("maghrib", j.maghrib); put("isha", j.isha)
         })
-        put("midnightAdj", c.midnightAdjustment); put("hijriAdj", c.hijriDateAdjustment)
+        put("midnightAdj", c.midnightAdjustment); put("hijriAdj", c.hijriDateAdjustment); put("hijriUmm", c.hijriUmmAlQura)
         put("city", a.cityName); put("country", a.country); put("theme", a.theme.name); put("adhanVolume", a.adhanVolume)
         put("language", a.language)
+        fun snd(x: Sound) = JSONObject().put("kind", x.kind.name).put("uri", x.uri).put("name", x.name)
+        put("notifSound", snd(a.notifSound)); put("adhanSound", snd(a.adhanSound)); put("adhanStream", a.adhanStream.name)
         val w = a.widget
         put("widget", JSONObject().put("bg", w.bg.name).put("opacity", w.opacity).put("city", w.city)
             .put("gregorian", w.gregorian).put("hijri", w.hijri).put("sunrise", w.sunrise))
@@ -106,10 +121,18 @@ object Prefs {
                 asr = adj.optDouble("asr", 0.0), sunset = adj.optDouble("sunset", 0.0), maghrib = adj.optDouble("maghrib", 0.0),
                 isha = adj.optDouble("isha", 0.0),
             ),
-            midnightAdjustment = o.optDouble("midnightAdj", 0.0), hijriDateAdjustment = o.optInt("hijriAdj", 0),
+            midnightAdjustment = o.optDouble("midnightAdj", 0.0), hijriDateAdjustment = o.optInt("hijriAdj", 0), hijriUmmAlQura = o.optBoolean("hijriUmm", false),
         )
         val alarmsO = o.optJSONObject("alarms") ?: JSONObject()
+        fun snd(k: String, def: Sound) = o.optJSONObject(k)?.let { j ->
+            SoundKind.entries.firstOrNull { it.name == j.optString("kind") }?.let {
+                Sound(it, j.optString("uri").ifEmpty { null }, j.optString("name").ifEmpty { null })
+            }
+        } ?: def
         return AppSettings(
+            notifSound = snd("notifSound", Sound(SoundKind.None)),
+            adhanSound = snd("adhanSound", Sound(SoundKind.Builtin)),
+            adhanStream = AdhanStream.entries.firstOrNull { it.name == o.optString("adhanStream") } ?: AdhanStream.Alarm,
             calc = calc,
             cityName = o.optString("city").ifEmpty { null },
             country = o.optString("country").ifEmpty { null },

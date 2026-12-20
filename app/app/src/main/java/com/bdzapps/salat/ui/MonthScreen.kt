@@ -1,5 +1,7 @@
 package com.bdzapps.salat.ui
 
+import com.bdzapps.salat.data.hijri
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,7 +53,7 @@ fun MonthScreen(settings: AppSettings, today: LocalDate, onPick: (LocalDate) -> 
     val loc = ctx.resources.configuration.locales[0]
     val arUi = isArabicUi()
     val calc = settings.calc
-    val adj = calc.hijriDateAdjustment
+    val adj = calc.hijri
     // un jour quelconque du mois hégirien affiché
     var anchor by remember { mutableStateOf(today) }
     val (start, end) = remember(anchor, adj) { Hijri.monthRange(anchor, adj) }

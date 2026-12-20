@@ -1,5 +1,7 @@
 package com.bdzapps.salat.ui
 
+import com.bdzapps.salat.data.hijri
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,7 +57,7 @@ val PrayerAr = mapOf(
 
 /** Formats d'heure, avec les chiffres de la langue (arabes orientaux, persans, bengalis…). */
 private var hhmm: Pair<Locale, DateTimeFormatter>? = null
-private fun hhmm(): DateTimeFormatter {
+internal fun hhmm(): DateTimeFormatter {
     val loc = Locale.getDefault()
     return hhmm?.takeIf { it.first == loc }?.second
         ?: DateTimeFormatter.ofPattern("HH:mm", loc).withDecimalStyle(java.time.format.DecimalStyle.of(loc)).also { hhmm = loc to it }
@@ -105,7 +107,7 @@ fun HomeScreen(
     val today = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
     val visible = Prayer.entries.filter { it !in settings.hidden }
     val next = nextPrayer(now, todayTimes, tomorrowTimes)
-    val hijri = Hijri.of(date, settings.calc.hijriDateAdjustment)
+    val hijri = Hijri.of(date, settings.calc.hijri)
 
     Column(
         Modifier
@@ -158,13 +160,14 @@ fun HomeScreen(
                         }
                         Text(PrayerAr.getValue(next.prayer), style = ar(42f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.alignByBaseline())
                     }
-                    Row(verticalAlignment = Alignment.Bottom) {
+                    Row {
+                        // même taille partout, seul le compte à rebours en gras
                         val before = stringResource(R.string.in_before)
                         val after = stringResource(R.string.in_after)
-                        if (before.isNotEmpty()) Text(before, style = q(15f, FontWeight.Medium), color = pal.onSky)
-                        Text(countdown(LocalContext.current, next.time.toLong() - now), style = q(22f, FontWeight.Bold), color = pal.onSky)
-                        if (after.isNotEmpty()) Text(after, style = q(15f, FontWeight.Medium), color = pal.onSky)
-                        Text("  ·  ${fmt(next.time)}", style = q(15f, FontWeight.Medium), color = pal.onSky)
+                        if (before.isNotEmpty()) Text(before, style = q(17f, FontWeight.Medium), color = pal.onSky, modifier = Modifier.alignByBaseline())
+                        Text(countdown(LocalContext.current, next.time.toLong() - now), style = q(17f, FontWeight.Bold), color = pal.onSky, modifier = Modifier.alignByBaseline())
+                        if (after.isNotEmpty()) Text(after, style = q(17f, FontWeight.Medium), color = pal.onSky, modifier = Modifier.alignByBaseline())
+                        Text("  ·  ${fmt(next.time)}", style = q(17f, FontWeight.Medium), color = pal.onSky, modifier = Modifier.alignByBaseline())
                     }
                 }
             }

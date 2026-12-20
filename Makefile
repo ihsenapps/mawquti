@@ -6,29 +6,31 @@ SHELL       := /bin/bash
 
 IMG   := edu-android:1
 NODE  := mcr.microsoft.com/playwright:v1.66.0-noble
-CACHE := $(CURDIR)/tmp/cache
+TMP    := $(abspath $(CURDIR)/../tmp/mawquti)
+GRADLE := $(abspath $(CURDIR)/../tmp/gradle)
+CACHE  := $(TMP)/cache
 APK   := $(CURDIR)/build/mawquti.apk
 
 RUN := docker run --rm -u $(shell id -u):$(shell id -g) \
-	-e HOME=/cache/home -e GRADLE_USER_HOME=/cache/gradle \
+	-e HOME=/cache/home -e GRADLE_USER_HOME=/gradle \
 	-e ANDROID_USER_HOME=/cache/home/.android -e GRADLE_OPTS=-Duser.home=/cache/home \
-	-v $(CURDIR):/w -v $(CACHE):/cache -w /w/app $(IMG)
+	-v $(abspath $(CURDIR)/..):/m -v $(CACHE):/cache -v $(GRADLE):/gradle -w /m/mawquti/app $(IMG)
 
 .PHONY: ref test apk release install clean
 
 ## Horaires de référence calculés par le code JavaScript d'origine (adhan-extended + al-azan)
 ref:
-	docker run --rm -u $(shell id -u):$(shell id -g) -e HOME=/tmp -e TZ=UTC -v $(CURDIR):/w -w /w $(NODE) \
-		node tools/ref/gen.cjs tmp/ref/package tmp/ref-out/UTC
+	docker run --rm -u $(shell id -u):$(shell id -g) -e HOME=/tmp -e TZ=UTC -v $(abspath $(CURDIR)/..):/m -w /m/mawquti $(NODE) \
+		node tools/ref/gen.cjs ../tmp/mawquti/ref/package ../tmp/mawquti/ref-out/UTC
 
 ## Tests unitaires (dont la comparaison à la milliseconde avec la référence)
 test:
-	mkdir -p $(CACHE)/home $(CACHE)/gradle
+	mkdir -p $(CACHE)/home $(GRADLE)
 	$(RUN) gradle --no-daemon -q testDebugUnitTest
 
 ## Compile l'APK dans build/mawquti.apk
 apk:
-	mkdir -p $(CACHE)/home $(CACHE)/gradle build
+	mkdir -p $(CACHE)/home $(GRADLE) build
 	$(RUN) gradle --no-daemon -q assembleDebug
 	cp app/app/build/outputs/apk/debug/app-debug.apk $(APK)
 	@echo "APK prêt : $(APK)"
@@ -38,7 +40,7 @@ VERSION := $(shell sed -n 's/.*versionName = "\(.*\)"/\1/p' app/app/build.gradle
 RELEASE := $(CURDIR)/../release/mawquti/mawquti-$(VERSION).apk
 release:
 	@test -f keystore/keystore.properties || { echo "keystore/keystore.properties manquant"; exit 1; }
-	mkdir -p $(CACHE)/home $(CACHE)/gradle $(dir $(RELEASE))
+	mkdir -p $(CACHE)/home $(GRADLE) $(dir $(RELEASE))
 	$(RUN) gradle --no-daemon -q assembleRelease
 	cp app/app/build/outputs/apk/release/app-release.apk $(RELEASE)
 	@echo "APK de version : $(RELEASE)"

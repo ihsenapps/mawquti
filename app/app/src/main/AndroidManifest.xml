@@ -45,6 +45,8 @@
             android:taskAffinity="com.bdzapps.salat.alarm" />
 
         <receiver android:name=".alarm.AlarmReceiver" android:exported="false" />
+        <receiver android:name=".alarm.DuaReceiver" android:exported="false" />
+        <receiver android:name=".alarm.AdhkarReceiver" android:exported="false" />
 
         <receiver android:name=".alarm.RescheduleReceiver" android:exported="true">
             <intent-filter>

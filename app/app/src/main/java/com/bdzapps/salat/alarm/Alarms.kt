@@ -62,6 +62,8 @@ object Notifs {
                 description = ctx.getString(R.string.ch_trace_desc)
             },
         )
+        DuaScheduler.channel(base)
+        AdhkarAlarm.channel(base)
     }
 
     fun title(base: Context, p: Prayer): String {
@@ -106,7 +108,14 @@ class AlarmReceiver : BroadcastReceiver() {
             if (System.currentTimeMillis() - time < TOO_LATE) {
                 Notifs.channels(ctx)
                 if (sound) AdhanService.start(ctx, prayer, time)
-                else Notifs.prayerTime(ctx, prayer, time)
+                else {
+                    Notifs.prayerTime(ctx, prayer, time)
+                    // le son choisi est joué par l'appli : on garde le récepteur en vie le temps du son
+                    Scheduler.schedule(ctx)   // d'abord : la prochaine alarme ne dépend pas du son
+                    val pending = goAsync()
+                    Sounds.playNotification(ctx, Prefs.load(ctx).notifSound) { pending.finish() }
+                    return
+                }
             }
         }
         Scheduler.schedule(ctx)
@@ -117,6 +126,8 @@ class AlarmReceiver : BroadcastReceiver() {
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Scheduler.schedule(ctx)
+        DuaScheduler.schedule(ctx)
+        AdhkarAlarm.schedule(ctx)
         com.bdzapps.salat.widget.PrayerWidget.update(ctx)
     }
 }
@@ -190,22 +201,17 @@ class AdhanService : Service() {
     private fun play() {
         player?.release()
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mawquti:adhan").apply { acquire(10 * 60_000L) }
-        val vol = Prefs.load(this).adhanVolume / 100f
-        // en cas d'échec de lecture, on arrête tout (sinon service et réveil restent jusqu'à 10 min)
-        player = try {
-            MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
-                )
-                resources.openRawResourceFd(R.raw.adhan_madinah).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
-                setVolume(vol, vol)
-                setOnCompletionListener { finish() }
-                setOnErrorListener { _, what, extra -> Log.w("Mawquti", "adhan : erreur $what/$extra"); finish(); true }
-                prepare()
-                start()
-            }
-        } catch (e: Exception) {
-            Log.w("Mawquti", "adhan : lecture impossible", e)
+        val s = Prefs.load(this)
+        val vol = s.adhanVolume / 100f
+        // son choisi, sur le volume choisi (alarme, sonnerie, multimédia) ; fichier introuvable : l'adhan intégré.
+        // En cas d'échec de lecture, on arrête tout (sinon service et réveil restent jusqu'à 10 min).
+        player = Sounds.player(this, s.adhanSound, Sounds.usage(s.adhanStream), fallback = com.bdzapps.salat.data.Sound(com.bdzapps.salat.data.SoundKind.Builtin))?.apply {
+            setVolume(vol, vol)
+            setOnCompletionListener { finish() }
+            setOnErrorListener { _, what, extra -> Log.w("Mawquti", "adhan : erreur $what/$extra"); finish(); true }
+            start()
+        } ?: run {
+            Log.w("Mawquti", "adhan : lecture impossible")
             finish(); return
         }
         startedAt = System.currentTimeMillis()

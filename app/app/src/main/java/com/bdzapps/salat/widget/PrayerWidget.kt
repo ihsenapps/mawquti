@@ -1,5 +1,7 @@
 package com.bdzapps.salat.widget
 
+import com.bdzapps.salat.data.hijri
+
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -83,7 +85,7 @@ class PrayerWidget : AppWidgetProvider() {
             val greg = if (!w.gregorian) null else DateTimeFormatter
                 .ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale)
                 .withDecimalStyle(DecimalStyle.of(locale)).format(c.today)
-            val hijri = if (!w.hijri) null else Hijri.of(c.today, c.s.calc.hijriDateAdjustment).let {
+            val hijri = if (!w.hijri) null else Hijri.of(c.today, c.s.calc.hijri).let {
                 if (Lang.current(ctx) == "ar") Hijri.arabic(it) else Hijri.local(ctx, it)
             }
             return listOfNotNull(greg, hijri).joinToString(" · ")
@@ -156,7 +158,7 @@ class PrayerWidget : AppWidgetProvider() {
             val now = System.currentTimeMillis()
             val zone = ZoneId.systemDefault()
             val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-            val adj = s.calc.hijriDateAdjustment
+            val adj = s.calc.hijri
             val ram = { d: LocalDate -> Hijri.isRamadan(d, adj) }
             val tToday = computeDay(s.calc, today, ram)
             val shown = listOf(Prayer.Fajr, Prayer.Sunrise, Prayer.Dhuhr, Prayer.Asr, Prayer.Maghrib, Prayer.Isha)

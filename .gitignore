@@ -12,3 +12,4 @@ tmp/
 
 # clé de signature des versions publiées (à sauvegarder, ne jamais publier)
 keystore/
+__pycache__/

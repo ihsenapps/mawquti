@@ -31,6 +31,8 @@ data class CalcSettings(
     val adjustments: Adjustments = Adjustments(),
     val midnightAdjustment: Double = 0.0,
     val hijriDateAdjustment: Int = 0,
+    /** calendrier hégirien : false = astronomique (comme al-azan), true = Umm al-Qura */
+    val hijriUmmAlQura: Boolean = false,
 ) {
     val isComplete: Boolean
         get() = latitude != null && longitude != null && !latitude.isNaN() && !longitude.isNaN() &&

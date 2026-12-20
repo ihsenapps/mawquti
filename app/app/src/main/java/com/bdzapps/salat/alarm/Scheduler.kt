@@ -1,5 +1,7 @@
 package com.bdzapps.salat.alarm
 
+import com.bdzapps.salat.data.hijri
+
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -44,7 +46,7 @@ object Scheduler {
         var best: NextAlarm? = null
         for (i in 0..8) {
             val day = start.plusDays(i.toLong())
-            val t = computeDay(s.calc, day) { Hijri.isRamadan(it, s.calc.hijriDateAdjustment) } ?: return null
+            val t = computeDay(s.calc, day) { Hijri.isRamadan(it, s.calc.hijri) } ?: return null
             for (p in wanted) {
                 val v = t[p]
                 if (v.isNaN()) continue

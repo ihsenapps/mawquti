@@ -2,5 +2,5 @@
 <!-- Dernière prière passée : même pastille que la prochaine, en plus terne. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient android:angle="0" android:startColor="#59F6C56B" android:endColor="#59F0A070" />
-    <corners android:radius="14dp" />
+    <corners android:radius="10dp" />
 </shape>

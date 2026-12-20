@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône à thème (Android 13+) : silhouette seule, porte évidée -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M33.8,44H38.2V80H33.8Z M33.8,44L36,37L38.2,44Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M69.8,44H74.2V80H69.8Z M69.8,44L72,37L74.2,44Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M54,40.6c-4.8,4.8 -12,7.2 -12,16.8v24h24V57.4c0,-9.6 -7.2,-12 -12,-16.8z M49.2,81.4v-9.6a4.8,4.8 0 0,1 9.6,0v9.6z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30,79.4h48v2.6h-48z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M55.33,27.2a3.8,3.8 0 1,0 2.47,6.65a3.04,3.04 0 1,1 -2.47,-6.65z" />
+</vector>

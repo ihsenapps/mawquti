@@ -1,5 +1,7 @@
 package com.bdzapps.salat.ui
 
+import com.bdzapps.salat.data.hijri
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,7 +50,9 @@ import com.bdzapps.salat.R
 import com.bdzapps.salat.calc.Prayer
 import com.bdzapps.salat.calc.computeDay
 import com.bdzapps.salat.calc.methodByKey
+import com.bdzapps.salat.data.AdhkarProgress
 import com.bdzapps.salat.data.AppSettings
+import com.bdzapps.salat.data.Slot
 import com.bdzapps.salat.data.Hijri
 import com.bdzapps.salat.data.ThemeMode
 import com.bdzapps.salat.alarm.NextAlarm
@@ -70,11 +74,11 @@ class AlarmUi(
 )
 
 enum class Tab(val label: Int, val icon: ImageVector) {
-    Prayers(R.string.tab_prayers, Icons.Home), Qibla(R.string.tab_qibla, Icons.Qibla), Month(R.string.tab_month, Icons.Calendar), Settings(R.string.tab_settings, Icons.Settings),
+    Prayers(R.string.tab_prayers, Icons.Home), Qibla(R.string.tab_qibla, Icons.Qibla), Month(R.string.tab_month, Icons.Calendar), Reminders(R.string.tab_reminders, Icons.Lantern), Settings(R.string.tab_settings, Icons.Settings),
 }
 
 @Composable
-fun App(settings: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -> Unit, message: String?, onMessageShown: () -> Unit, alarmUi: AlarmUi, locate: Locate, onExport: () -> Unit, onReset: () -> Unit, startTab: Tab = Tab.Prayers) {
+fun App(settings: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -> Unit, message: String?, onMessageShown: () -> Unit, alarmUi: AlarmUi, locate: Locate, onExport: () -> Unit, onReset: () -> Unit, openSlot: Slot? = null, onSlotOpened: () -> Unit = {}, startTab: Tab = Tab.Prayers) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // l'horloge ne tourne que quand l'appli est visible
     val started = rememberStarted()
@@ -87,10 +91,20 @@ fun App(settings: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -
     val today = rememberToday(now)
     var date by remember { mutableStateOf(today) }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(startTab) }
-    BackHandler(enabled = tab != Tab.Prayers) { tab = Tab.Prayers }
+    var reading by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Slot?>(null) }
+    var duaPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val adhkar = remember { AdhkarProgress(ctx.applicationContext) }
+    val duas = remember { com.bdzapps.salat.data.DuaStore(ctx.applicationContext) }
+    // appui sur une notification d'adhkar : le lecteur s'ouvre sur ce créneau
+    LaunchedEffect(openSlot) {
+        if (openSlot != null) { tab = Tab.Reminders; duaPage = false; reading = openSlot; onSlotOpened() }
+    }
+    BackHandler(enabled = tab != Tab.Prayers && reading == null) { tab = Tab.Prayers }
+    BackHandler(enabled = reading != null) { reading = null }
 
     val calc = settings.calc
-    val ram = { d: java.time.LocalDate -> Hijri.isRamadan(d, calc.hijriDateAdjustment) }
+    val ram = { d: java.time.LocalDate -> Hijri.isRamadan(d, calc.hijri) }
     val todayTimes = remember(calc, today) { computeDay(calc, today, ram) }
     val tomorrowTimes = remember(calc, today) { computeDay(calc, today.plusDays(1), ram) }
     val times = remember(calc, date) { computeDay(calc, date, ram) }
@@ -108,12 +122,23 @@ fun App(settings: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -
                 val setup = !calc.isComplete
                 LaunchedEffect(setup) { if (setup) tab = Tab.Prayers }
                 Box(Modifier.weight(1f)) {
-                    if (setup) Onboarding(settings, locate, onImport, onSettings) else
-                    when (tab) {
+                    val r = reading
+                    if (setup) Onboarding(settings, locate, onImport, onSettings)
+                    else if (r != null) AdhkarReader(r, today, adhkar) { reading = null }
+                    else when (tab) {
                         Tab.Prayers -> HomeScreen(settings, now, date, times, todayTimes, tomorrowTimes, { date = it }, onImport)
-                        Tab.Settings -> SettingsScreen(settings, onSettings, onImport, alarmUi, locate, onExport, onReset)
-                        Tab.Qibla -> QiblaScreen(settings, locate)
+                        Tab.Settings -> SettingsScreen(settings, onSettings, onImport, alarmUi, locate, onExport, onReset, adhkar)
+                        Tab.Qibla -> QiblaScreen(settings, onSettings, locate)
                         Tab.Month -> MonthScreen(settings, today) { date = it; tab = Tab.Prayers }
+                        Tab.Reminders ->
+                            if (duaPage) SubPage(stringResource(R.string.duas_choose), { duaPage = false }) { DuaPicker(duas, Modifier.weight(1f)) }
+                            else RemindersScreen(
+                                now, todayTimes, tomorrowTimes, on = { true }, done = { adhkar.isDone(today, it) }, onOpen = { reading = it },
+                                below = {
+                                    RemCard { AdhkarNotifSection(adhkar) }
+                                    RemCard { DuaSection(duas) { duaPage = true } }
+                                },
+                            )
                     }
                 }
                 if (message != null) {
@@ -124,7 +149,7 @@ fun App(settings: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -
                             .clip(RoundedCornerShape(16.dp)).background(pal.card).padding(12.dp),
                     )
                 }
-                if (!setup) NavBar(tab) { tab = it; if (it == Tab.Prayers) date = today }
+                if (!setup && reading == null) NavBar(tab) { tab = it; if (it == Tab.Prayers) date = today }
             }
         }
     }
@@ -135,18 +160,18 @@ private fun NavBar(tab: Tab, onTab: (Tab) -> Unit) {
     val pal = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp, top = 4.dp)
-            .clip(RoundedCornerShape(22.dp)).background(pal.nav).height(62.dp),
-        horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically,
+            .clip(RoundedCornerShape(22.dp)).background(pal.nav).height(62.dp).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         for (t in Tab.entries) {
             val c = if (pal.dark) pal.onSky else pal.navText
             Column(
-                Modifier.clip(RoundedCornerShape(14.dp)).clickable { onTab(t) }.padding(horizontal = 12.dp, vertical = 6.dp)
+                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { onTab(t) }.padding(horizontal = 2.dp, vertical = 6.dp)
                     .alpha(if (t == tab) 1f else 0.55f),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(t.icon, stringResource(t.label), tint = c, modifier = Modifier.size(23.dp))
-                Text(stringResource(t.label), style = q(11f, FontWeight.Bold), color = c)
+                FitText(stringResource(t.label), q(11f, FontWeight.Bold), c)
             }
         }
     }
@@ -188,7 +213,7 @@ private fun Line(label: String, value: String) {
 }
 
 @Composable
-fun SettingsScreen(s: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -> Unit, alarmUi: AlarmUi, locate: Locate, onExport: () -> Unit, onReset: () -> Unit) {
+fun SettingsScreen(s: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -> Unit, alarmUi: AlarmUi, locate: Locate, onExport: () -> Unit, onReset: () -> Unit, adhkar: AdhkarProgress) {
     val pal = LocalPalette.current
     var confirmReset by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf<String?>(null) }
@@ -199,6 +224,19 @@ fun SettingsScreen(s: AppSettings, onSettings: (AppSettings) -> Unit, onImport: 
         "methode" -> return SubPage(stringResource(R.string.method_title), { page = null }) {
             MethodList(s.calc.methodKey, s.country, onPick = { onSettings(s.copy(calc = s.calc.copy(methodKey = it))); page = null },
                 modifier = Modifier.weight(1f).padding(bottom = 12.dp))
+        }
+        "son_notif" -> return SubPage(stringResource(R.string.notif_sound), { page = null }) {
+            SoundPicker(
+                s.notifSound, listOf(com.bdzapps.salat.data.SoundKind.None, com.bdzapps.salat.data.SoundKind.Default, com.bdzapps.salat.data.SoundKind.Tone, com.bdzapps.salat.data.SoundKind.File),
+                android.media.RingtoneManager.TYPE_NOTIFICATION, "notif", android.media.AudioAttributes.USAGE_NOTIFICATION, 1f,
+            ) { onSettings(s.copy(notifSound = it)) }
+        }
+        "son_adhan" -> return SubPage(stringResource(R.string.adhan_sound), { page = null }) {
+            SoundPicker(
+                s.adhanSound, listOf(com.bdzapps.salat.data.SoundKind.Builtin, com.bdzapps.salat.data.SoundKind.File, com.bdzapps.salat.data.SoundKind.Tone),
+                android.media.RingtoneManager.TYPE_ALARM or android.media.RingtoneManager.TYPE_RINGTONE, "adhan",
+                com.bdzapps.salat.alarm.Sounds.usage(s.adhanStream), s.adhanVolume / 100f,
+            ) { onSettings(s.copy(adhanSound = it)) }
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
@@ -221,9 +259,27 @@ fun SettingsScreen(s: AppSettings, onSettings: (AppSettings) -> Unit, onImport: 
             AdjustRow(prayerName(Prayer.Maghrib), adj.maghrib) { set(adj.copy(maghrib = it)) }
             AdjustRow(prayerName(Prayer.Isha), adj.isha) { set(adj.copy(isha = it)) }
 
+            // ---- date hégirienne : calendrier et décalage (−2 à +2 jours)
+            Spacer(Modifier.height(14.dp))
+            Text(stringResource(R.string.hijri_date), style = q(14f, FontWeight.Bold), color = pal.cardText)
+            Text(stringResource(R.string.hijri_hint), style = q(13f, FontWeight.Medium), color = pal.cardTextMuted, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
+            Segmented(
+                listOf(stringResource(R.string.cal_astro), stringResource(R.string.cal_umm)),
+                if (c.hijriUmmAlQura) 1 else 0, Modifier.fillMaxWidth(),
+            ) { onSettings(s.copy(calc = c.copy(hijriUmmAlQura = it == 1))) }
+            Spacer(Modifier.height(6.dp))
+            AdjustRow(stringResource(R.string.hijri_adjust), c.hijriDateAdjustment.toDouble(), unit = R.string.days_fmt) {
+                onSettings(s.copy(calc = c.copy(hijriDateAdjustment = it.toInt().coerceIn(-2, 2))))
+            }
+            val todayH = com.bdzapps.salat.data.Hijri.of(java.time.LocalDate.now(), c.hijri)
+            Text(
+                stringResource(R.string.today) + " : " + com.bdzapps.salat.data.Hijri.local(androidx.compose.ui.platform.LocalContext.current, todayH) + "  ·  " + com.bdzapps.salat.data.Hijri.arabic(todayH),
+                style = q(13f, FontWeight.Medium), color = pal.cardTextMuted, modifier = Modifier.padding(top = 4.dp),
+            )
+
         }
 
-        AlarmCard(s, onSettings, alarmUi)
+        AlarmCard(s, onSettings, alarmUi) { page = it }
 
         Card(stringResource(R.string.sec_appearance)) {
             Text(
@@ -261,6 +317,7 @@ fun SettingsScreen(s: AppSettings, onSettings: (AppSettings) -> Unit, onImport: 
                 }
             }
         }
+        AdhkarCard(adhkar)
         LanguageCard(s, onSettings)
         Card(stringResource(R.string.sec_backup)) {
             Text(
@@ -304,7 +361,7 @@ fun SettingsScreen(s: AppSettings, onSettings: (AppSettings) -> Unit, onImport: 
 }
 
 @Composable
-private fun AlarmCard(s: AppSettings, onSettings: (AppSettings) -> Unit, ui: AlarmUi) {
+private fun AlarmCard(s: AppSettings, onSettings: (AppSettings) -> Unit, ui: AlarmUi, onPage: (String) -> Unit) {
     val pal = LocalPalette.current
     Card(stringResource(R.string.sec_alarms)) {
         // autorisations manquantes
@@ -331,6 +388,27 @@ private fun AlarmCard(s: AppSettings, onSettings: (AppSettings) -> Unit, ui: Ala
             style = q(14f, FontWeight.Bold), color = pal.cardText, modifier = Modifier.padding(bottom = 6.dp),
         )
         AlarmRows(s, onSettings = onSettings)
+        Spacer(Modifier.height(10.dp))
+        // ---- sons : notification, adhan et volume suivi par l'adhan
+        EditLine(stringResource(R.string.notif_sound), soundLabel(s.notifSound), null) { onPage("son_notif") }
+        EditLine(stringResource(R.string.adhan_sound), soundLabel(s.adhanSound), null) { onPage("son_adhan") }
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.adhan_stream), style = q(14f, FontWeight.Bold), color = pal.cardText, modifier = Modifier.padding(bottom = 6.dp))
+        val streams = com.bdzapps.salat.data.AdhanStream.entries
+        Segmented(
+            listOf(stringResource(R.string.stream_alarm), stringResource(R.string.stream_ring), stringResource(R.string.stream_media)),
+            streams.indexOf(s.adhanStream), Modifier.fillMaxWidth(),
+        ) { onSettings(s.copy(adhanStream = streams[it])) }
+        Text(
+            stringResource(
+                when (s.adhanStream) {
+                    com.bdzapps.salat.data.AdhanStream.Alarm -> R.string.stream_alarm_hint
+                    com.bdzapps.salat.data.AdhanStream.Ring -> R.string.stream_ring_hint
+                    com.bdzapps.salat.data.AdhanStream.Media -> R.string.stream_media_hint
+                },
+            ),
+            style = q(13f, FontWeight.Medium), color = pal.cardTextMuted, modifier = Modifier.padding(top = 6.dp),
+        )
         Spacer(Modifier.height(10.dp))
         SettingSlider(s.adhanVolume, steps = 19, label = { stringResource(R.string.adhan_volume, it) }) { onSettings(s.copy(adhanVolume = it)) }
         PillButton(stringResource(R.string.test_adhan), onClick = ui.onTest)
@@ -367,7 +445,25 @@ private fun LanguageCard(s: AppSettings, onSettings: (AppSettings) -> Unit) {
     }
 }
 
-/** Personnalisation du widget d'écran d'accueil. */
+/** Carte « Lecteur d'adhkar » : ce qui est affiché sous chaque dhikr. */
+@Composable
+private fun AdhkarCard(a: AdhkarProgress) {
+    val pal = LocalPalette.current
+    Card(stringResource(R.string.sec_reader)) {
+        @Composable
+        fun toggle(label: String, on: Boolean, enabled: Boolean = true, change: (Boolean) -> Unit) =
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).alpha(if (enabled) 1f else 0.4f), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = q(15f, FontWeight.Bold), color = pal.cardText, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = on, onCheckedChange = change, enabled = enabled,
+                    colors = SwitchDefaults.colors(checkedTrackColor = pal.current.first(), checkedThumbColor = pal.currentText),
+                )
+            }
+        toggle(stringResource(R.string.translation), a.showTranslation, change = a::putShowTranslation)
+        toggle(stringResource(R.string.reference), a.showReference, change = a::putShowReference)
+    }
+}
+
 @Composable
 private fun WidgetCard(s: AppSettings, onSettings: (AppSettings) -> Unit) {
     val pal = LocalPalette.current
@@ -429,4 +525,15 @@ fun rememberStarted(): Boolean {
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
     return started
+}
+
+/** Texte sur une ligne, réduit si besoin pour tenir dans la largeur (libellés longs de certaines langues). */
+@Composable
+private fun FitText(text: String, style: androidx.compose.ui.text.TextStyle, color: androidx.compose.ui.graphics.Color) {
+    var scale by remember(text) { mutableStateOf(1f) }
+    Text(
+        text, color = color, maxLines = 1, softWrap = false,
+        style = style.copy(fontSize = style.fontSize * scale),
+        onTextLayout = { if (it.didOverflowWidth && scale > 0.7f) scale -= 0.08f },
+    )
 }

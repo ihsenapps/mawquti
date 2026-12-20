@@ -15,8 +15,8 @@ android {
         applicationId = "com.bdzapps.salat"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
         resourceConfigurations += listOf("en", "fr", "ar", "fa", "ur", "tr", "in", "hi", "de", "bs", "vi", "bn", "sw")
     }
 
@@ -53,7 +53,7 @@ android {
     }
     testOptions {
         unitTests.all {
-            it.systemProperty("ref.dir", rootProject.file("../tmp/ref-out/UTC").path)
+            it.systemProperty("ref.dir", rootProject.file("../../tmp/mawquti/ref-out/UTC").path)
             it.maxHeapSize = "1g"
         }
     }
