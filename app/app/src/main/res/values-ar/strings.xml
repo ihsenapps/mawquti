@@ -149,7 +149,7 @@
     <string name="adhan_sound">صوت الأذان</string>
     <string name="snd_vibrate">اهتزاز فقط</string>
     <string name="snd_default">صوت إشعار الهاتف</string>
-    <string name="snd_madinah">أذان المدينة</string>
+    <string name="snd_builtin">تكبير الأذان</string>
     <string name="snd_tone">نغمة من الهاتف</string>
     <string name="snd_file">ملف صوتي خاص بك</string>
     <string name="listen">استماع</string>

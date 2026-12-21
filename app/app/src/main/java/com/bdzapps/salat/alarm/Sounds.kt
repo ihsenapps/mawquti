@@ -39,7 +39,7 @@ object Sounds {
             when (sound.kind) {
                 SoundKind.None -> false
                 SoundKind.Builtin -> {
-                    ctx.resources.openRawResourceFd(R.raw.adhan_madinah).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+                    ctx.resources.openRawResourceFd(R.raw.adhan_takbir).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
                     true
                 }
                 SoundKind.Default -> { mp.setDataSource(ctx, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)); true }

@@ -149,7 +149,7 @@
     <string name="adhan_sound">Âm thanh adhan</string>
     <string name="snd_vibrate">Chỉ rung</string>
     <string name="snd_default">Âm báo của điện thoại</string>
-    <string name="snd_madinah">Adhan Madinah</string>
+    <string name="snd_builtin">Takbir của adhan</string>
     <string name="snd_tone">Một nhạc chuông của điện thoại</string>
     <string name="snd_file">Tệp âm thanh của bạn</string>
     <string name="listen">Nghe thử</string>

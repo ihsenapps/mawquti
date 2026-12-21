@@ -149,7 +149,7 @@
     <string name="adhan_sound">Sauti ya adhana</string>
     <string name="snd_vibrate">Mtetemo tu</string>
     <string name="snd_default">Sauti ya arifa ya simu</string>
-    <string name="snd_madinah">Adhana ya Madina</string>
+    <string name="snd_builtin">Takbira ya adhana</string>
     <string name="snd_tone">Mlio wa simu</string>
     <string name="snd_file">Faili yako ya sauti</string>
     <string name="listen">Sikiliza</string>

@@ -149,7 +149,7 @@
     <string name="adhan_sound">আজানের শব্দ</string>
     <string name="snd_vibrate">শুধু ভাইব্রেশন</string>
     <string name="snd_default">ফোনের বিজ্ঞপ্তির শব্দ</string>
-    <string name="snd_madinah">মদিনার আজান</string>
+    <string name="snd_builtin">আজানের তাকবির</string>
     <string name="snd_tone">ফোনের একটি রিংটোন</string>
     <string name="snd_file">নিজের একটি অডিও ফাইল</string>
     <string name="listen">শুনুন</string>

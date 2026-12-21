@@ -149,7 +149,7 @@
     <string name="adhan_sound">Ezan sesi</string>
     <string name="snd_vibrate">Yalnızca titreşim</string>
     <string name="snd_default">Telefonun bildirim sesi</string>
-    <string name="snd_madinah">Medine ezanı</string>
+    <string name="snd_builtin">Ezan tekbiri</string>
     <string name="snd_tone">Telefondan bir zil sesi</string>
     <string name="snd_file">Kendi ses dosyanız</string>
     <string name="listen">Dinle</string>

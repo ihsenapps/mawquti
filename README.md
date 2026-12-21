@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/be0bd613-1bfc-4aa2-9e70-002db268d229
 - **Heures de prière** du jour, du lendemain et du mois entier, avec la date hégirienne (calendrier astronomique ou Umm al-Qura, ajustable).
   Méthodes de calcul courantes (UOIF, Ligue islamique mondiale, ISNA, Umm al-Qura…), ʿAṣr majorité ou ḥanafī, ajustements à la minute.
 - **Alarmes** pour chaque prière : rien, notification, ou adhan en plein écran.
-  Son de notification et d'adhan au choix (adhan de Médine, sonnerie du téléphone ou fichier personnel), volume suivant l'alarme, la sonnerie ou le multimédia.
+  Son de notification et d'adhan au choix (takbir de l'adhan, sonnerie du téléphone ou fichier personnel), volume suivant l'alarme, la sonnerie ou le multimédia.
 - **Qibla** : boussole, carte du monde jusqu'à La Mecque, et plan du quartier pour s'orienter avec les rues.
 - **Adhkar** du matin, du soir et de la nuit : lecteur page par page avec compteur de répétitions, traduction et bienfait de chaque dhikr.
   Notifications 20 min après Fajr, ʿAṣr et Maghrib, et rappel des jours blancs (désactivés par défaut).
@@ -64,11 +64,12 @@ Certains fichiers Kotlin sont produits par les scripts de `tools/`, à relancer 
 
 Code sous licence **AGPL-3.0** (voir `LICENSE`).
 
-- **al-azan** (AGPL-3.0) : logique de réglages, textes de l'interface traduits, enregistrement de l'adhan de Médine.
+- **al-azan** (AGPL-3.0) : logique de réglages, textes de l'interface traduits.
 - **adhan-extended** / **adhan-js** (MIT) : algorithmes de calcul des heures de prière.
 - **GeoNames** (CC-BY 4.0) : base des villes.
 - **Natural Earth** (domaine public) : carte du monde.
 - **OpenStreetMap** (ODbL) : plan du quartier, © les contributeurs d'OpenStreetMap.
+- **Aaqib Azeez** : takbir de l'adhan (enregistrement dédié au domaine public, CC0).
 - **Muṣḥaf de Médine** (Complexe du Roi Fahd) : texte coranique des du'as et des adhkar, converti en écriture courante par `tools/quran/simple.py`.
 - Polices **Quicksand** et **Noto Naskh Arabic** (SIL Open Font License 1.1).
 

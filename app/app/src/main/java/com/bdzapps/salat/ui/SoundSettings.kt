@@ -41,7 +41,7 @@ import com.bdzapps.salat.data.SoundKind
 fun soundLabel(s: Sound): String = when (s.kind) {
     SoundKind.None -> stringResource(R.string.snd_vibrate)
     SoundKind.Default -> stringResource(R.string.snd_default)
-    SoundKind.Builtin -> stringResource(R.string.snd_madinah)
+    SoundKind.Builtin -> stringResource(R.string.snd_builtin)
     SoundKind.Tone, SoundKind.File -> s.name ?: "—"
 }
 
@@ -96,7 +96,7 @@ fun SoundPicker(
                         stringResource(
                             when (k) {
                                 SoundKind.None -> R.string.snd_vibrate; SoundKind.Default -> R.string.snd_default
-                                SoundKind.Builtin -> R.string.snd_madinah; SoundKind.Tone -> R.string.snd_tone; SoundKind.File -> R.string.snd_file
+                                SoundKind.Builtin -> R.string.snd_builtin; SoundKind.Tone -> R.string.snd_tone; SoundKind.File -> R.string.snd_file
                             },
                         ),
                         style = q(15f, FontWeight.Bold), color = pal.cardText,

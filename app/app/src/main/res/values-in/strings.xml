@@ -149,7 +149,7 @@
     <string name="adhan_sound">Suara azan</string>
     <string name="snd_vibrate">Getar saja</string>
     <string name="snd_default">Suara notifikasi ponsel</string>
-    <string name="snd_madinah">Azan Madinah</string>
+    <string name="snd_builtin">Takbir azan</string>
     <string name="snd_tone">Nada dering ponsel</string>
     <string name="snd_file">File audio milik sendiri</string>
     <string name="listen">Dengarkan</string>

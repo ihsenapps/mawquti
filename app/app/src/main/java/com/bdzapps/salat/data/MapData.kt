@@ -176,6 +176,7 @@ object LocalPlan {
             );
             out geom qt;
         """.trimIndent()
+        val version = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?"
         var last: Exception? = null
         // le serveur public est souvent saturé (429, 502, 503, 504) : on réessaie en espaçant
         val attempts = servers.flatMap { s -> List(4) { s } }
@@ -189,7 +190,7 @@ object LocalPlan {
                 c.doOutput = true
                 c.connectTimeout = 20_000
                 c.readTimeout = 120_000
-                c.setRequestProperty("User-Agent", "Mawquti/0.1 (Android; carte de la qibla)")
+                c.setRequestProperty("User-Agent", "Mawquti/$version (Android; carte de la qibla)")
                 c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
                 c.outputStream.use { it.write(("data=" + URLEncoder.encode(query, "UTF-8")).toByteArray()) }
                 val code = c.responseCode

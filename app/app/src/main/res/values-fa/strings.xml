@@ -149,7 +149,7 @@
     <string name="adhan_sound">صدای اذان</string>
     <string name="snd_vibrate">فقط لرزش</string>
     <string name="snd_default">صدای اعلان گوشی</string>
-    <string name="snd_madinah">اذان مدینه</string>
+    <string name="snd_builtin">تکبیر اذان</string>
     <string name="snd_tone">یک زنگ گوشی</string>
     <string name="snd_file">یک فایل صوتی شخصی</string>
     <string name="listen">گوش دادن</string>

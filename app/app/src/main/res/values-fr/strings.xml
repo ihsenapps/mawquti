@@ -149,7 +149,7 @@
     <string name="adhan_sound">Son de l\'adhan</string>
     <string name="snd_vibrate">Vibration seule</string>
     <string name="snd_default">Son de notification du téléphone</string>
-    <string name="snd_madinah">Adhan de Médine</string>
+    <string name="snd_builtin">Takbir de l\'adhan</string>
     <string name="snd_tone">Une sonnerie du téléphone</string>
     <string name="snd_file">Un fichier audio personnel</string>
     <string name="listen">Écouter</string>

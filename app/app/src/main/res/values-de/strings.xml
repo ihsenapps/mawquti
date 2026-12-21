@@ -149,7 +149,7 @@
     <string name="adhan_sound">Adhan-Ton</string>
     <string name="snd_vibrate">Nur Vibration</string>
     <string name="snd_default">Benachrichtigungston des Telefons</string>
-    <string name="snd_madinah">Adhan von Medina</string>
+    <string name="snd_builtin">Takbir des Adhan</string>
     <string name="snd_tone">Ein Klingelton des Telefons</string>
     <string name="snd_file">Eine eigene Audiodatei</string>
     <string name="listen">Anhören</string>

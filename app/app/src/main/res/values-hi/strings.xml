@@ -149,7 +149,7 @@
     <string name="adhan_sound">अज़ान की आवाज़</string>
     <string name="snd_vibrate">केवल कंपन</string>
     <string name="snd_default">फ़ोन की सूचना ध्वनि</string>
-    <string name="snd_madinah">मदीना की अज़ान</string>
+    <string name="snd_builtin">अज़ान की तकबीर</string>
     <string name="snd_tone">फ़ोन की कोई रिंगटोन</string>
     <string name="snd_file">अपनी कोई ऑडियो फ़ाइल</string>
     <string name="listen">सुनें</string>

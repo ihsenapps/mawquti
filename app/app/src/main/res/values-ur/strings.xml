@@ -149,7 +149,7 @@
     <string name="adhan_sound">اذان کی آواز</string>
     <string name="snd_vibrate">صرف وائبریشن</string>
     <string name="snd_default">فون کی اطلاع کی آواز</string>
-    <string name="snd_madinah">مدینہ کی اذان</string>
+    <string name="snd_builtin">اذان کی تکبیر</string>
     <string name="snd_tone">فون کی کوئی رنگ ٹون</string>
     <string name="snd_file">اپنی کوئی آڈیو فائل</string>
     <string name="listen">سنیں</string>

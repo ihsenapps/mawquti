@@ -149,7 +149,7 @@
     <string name="adhan_sound">Zvuk ezana</string>
     <string name="snd_vibrate">Samo vibracija</string>
     <string name="snd_default">Zvuk obavijesti telefona</string>
-    <string name="snd_madinah">Ezan iz Medine</string>
+    <string name="snd_builtin">Tekbir ezana</string>
     <string name="snd_tone">Melodija s telefona</string>
     <string name="snd_file">Vlastita audio datoteka</string>
     <string name="listen">Poslušaj</string>

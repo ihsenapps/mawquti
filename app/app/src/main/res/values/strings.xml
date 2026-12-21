@@ -150,7 +150,7 @@
     <string name="adhan_sound">Adhan sound</string>
     <string name="snd_vibrate">Vibration only</string>
     <string name="snd_default">Phone notification sound</string>
-    <string name="snd_madinah">Adhan of Madinah</string>
+    <string name="snd_builtin">Adhan takbir</string>
     <string name="snd_tone">A phone ringtone</string>
     <string name="snd_file">An audio file of your own</string>
     <string name="listen">Listen</string>
