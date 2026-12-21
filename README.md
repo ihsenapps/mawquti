@@ -68,3 +68,9 @@ Code sous licence **AGPL-3.0** (voir `LICENSE`).
 - Polices **Quicksand** et **Noto Naskh Arabic** (SIL Open Font License 1.1).
 
 Les traductions des adhkar ont été rédigées pour l'appli à partir de l'anglais ; une relecture par des locuteurs natifs est la bienvenue.
+
+
+
+https://github.com/user-attachments/assets/be0bd613-1bfc-4aa2-9e70-002db268d229
+
+
