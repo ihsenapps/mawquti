@@ -1,0 +1,5 @@
+• Quranic text of the du'as and adhkar: Madinah Mushaf, in standard script.
+• New built-in sound: adhan takbir.
+• Adhkar translations revised (al-ʿafw, al-ʿāfiya…).
+• New prayer notification icon.
+• Android 16 support.
