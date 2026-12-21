@@ -12,12 +12,12 @@ put([15, 41],
  "In the name of Allah, with whose name nothing on earth or in heaven can cause harm. He is the All-Hearing, the All-Knowing.",
  "Abū Dāwūd 5088 · at-Tirmidhī 3388 · Ibn Mājah 3869")
 put([13, 39],
- "Ô Allah, je Te demande le pardon et le bien-être dans ce monde et dans l'au-delà. Ô Allah, je Te demande le pardon et le bien-être dans ma religion, ma vie d'ici-bas, ma famille et mes biens. Ô Allah, couvre mes défauts et apaise mes craintes. Ô Allah, protège-moi par-devant et par-derrière, à ma droite et à ma gauche, et par-dessus moi ; et je cherche refuge dans Ta grandeur contre le fait d'être surpris par en dessous.",
- "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, my worldly life, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from before me and behind me, from my right and my left, and from above me; and I seek refuge in Your greatness from being taken unawares from beneath me.",
+ "Ô Allah, je Te demande de passer outre mes péchés et de me préserver dans ce monde et dans l'au-delà. Ô Allah, je Te demande de passer outre mes péchés et de me préserver dans ma religion, ma vie d'ici-bas, ma famille et mes biens. Ô Allah, couvre mes défauts et apaise mes craintes. Ô Allah, protège-moi par-devant et par-derrière, à ma droite et à ma gauche, et par-dessus moi ; et je cherche refuge par Ta grandeur contre le fait d'être anéanti à l'improviste par-dessous moi.",
+ "O Allah, I ask You to pass over my sins and to preserve me in this world and the Hereafter. O Allah, I ask You to pass over my sins and to preserve me in my religion, my worldly life, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from before me and behind me, from my right and my left, and from above me; and I seek refuge in Your greatness from being destroyed unawares from beneath me.",
  "Abū Dāwūd 5074 · Ibn Mājah 3871")
 put([10, 35],
- "Ô Allah, accorde la santé à mon corps. Ô Allah, accorde la santé à mon ouïe. Ô Allah, accorde la santé à ma vue. Il n'y a de divinité que Toi.",
- "O Allah, grant health to my body. O Allah, grant health to my hearing. O Allah, grant health to my sight. There is no god but You.",
+ "Ô Allah, préserve-moi dans mon corps. Ô Allah, préserve-moi dans mon ouïe. Ô Allah, préserve-moi dans ma vue. Il n'y a de divinité que Toi.",
+ "O Allah, preserve me in my body. O Allah, preserve me in my hearing. O Allah, preserve me in my sight. There is no god but You.",
  "Abū Dāwūd 5090")
 put([11, 36],
  "Ô Allah, je cherche refuge auprès de Toi contre la mécréance et la pauvreté, et je cherche refuge auprès de Toi contre le châtiment de la tombe. Il n'y a de divinité que Toi.",
@@ -96,7 +96,7 @@ put([3, 28],
  "Say: I seek refuge in the Lord of daybreak, (1) from the evil of what He has created, (2) from the evil of the night when it comes, (3) from the evil of the witches who blow on knots, (4) and from the evil of the envier when he envies. (5)",
  "al-Falaq 113 · Abū Dāwūd 5082 · at-Tirmidhī 3575")
 put([4, 29],
- "Dis : Je cherche refuge auprès du Seigneur des hommes, (1) le Roi des hommes, (2) le Dieu des hommes, (3) contre le mal du tentateur qui murmure puis se retire (quand on invoque Allah), (4) qui souffle le mal dans les poitrines des hommes, (5) qu'il soit d'entre les djinns ou les hommes. (6)",
+ "Dis : Je cherche refuge auprès du Seigneur des hommes, (1) le Roi des hommes, (2) Dieu des hommes, (3) contre le mal du tentateur furtif qui murmure, (4) qui souffle le mal dans les poitrines des hommes, (5) qu'il soit d'entre les djinns ou les hommes. (6)",
  "Say: I seek refuge in the Lord of mankind, (1) the King of mankind, (2) the God of mankind, (3) from the evil of the whisperer who withdraws (when Allah is remembered), (4) who whispers in the hearts of mankind, (5) whether of jinn or of men. (6)",
  "an-Nās 114 · Abū Dāwūd 5082 · at-Tirmidhī 3575")
 put([94, 47],
@@ -108,7 +108,7 @@ put([20, 46],
  "Glory and praise be to Allah.",
  "Muslim 2692")
 put([38],
- "Je cherche refuge dans les paroles parfaites d'Allah contre le mal de ce qu'Il a créé.",
+ "Je cherche refuge par les paroles parfaites d'Allah contre le mal de ce qu'Il a créé.",
  "I seek refuge in the perfect words of Allah from the evil of what He has created.",
  "Muslim 2709")
 put([52],
@@ -124,8 +124,8 @@ put([54],
  "In Your name, my Lord, I lay down my side, and by You I raise it. If You take my soul, have mercy on it, and if You send it back, protect it as You protect Your righteous servants.",
  "al-Bukhārī 6320 · Muslim 2714")
 put([55],
- "Ô Allah, c'est Toi qui as créé mon âme et c'est Toi qui la reprends ; à Toi sa mort et sa vie. Si Tu la fais vivre, protège-la ; et si Tu la fais mourir, pardonne-lui. Ô Allah, je Te demande le bien-être.",
- "O Allah, You created my soul and You take it back; to You belong its death and its life. If You give it life, protect it, and if You cause it to die, forgive it. O Allah, I ask You for well-being.",
+ "Ô Allah, c'est Toi qui as créé mon âme et c'est Toi qui la reprends ; à Toi sa mort et sa vie. Si Tu la fais vivre, protège-la ; et si Tu la fais mourir, pardonne-lui. Ô Allah, je Te demande de me préserver.",
+ "O Allah, You created my soul and You take it back; to You belong its death and its life. If You give it life, protect it, and if You cause it to die, forgive it. O Allah, I ask You to preserve me.",
  "Muslim 2712")
 put([56],
  "Ô Allah, préserve-moi de Ton châtiment le jour où Tu ressusciteras Tes serviteurs.",

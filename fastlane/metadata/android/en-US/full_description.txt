@@ -1,0 +1,32 @@
+Mawqūtī gives you the prayer times wherever you are, with no ads, no trackers and no account. The name comes from verse 4:103: "prayer is a duty for the believers at appointed times (kitāban mawqūtā)".
+
+<b>Prayer times</b>
+• Today, tomorrow and the whole month, with the Hijri date (astronomical or Umm al-Qura, adjustable by one day).
+• Common calculation methods: UOIF, Muslim World League, ISNA, Umm al-Qura, Egypt, Karachi, Gulf, Kuwait, Qatar, Singapore…
+• ʿAsr by the majority or by the Hanafi school, minute adjustments for each prayer.
+
+<b>Alarms</b>
+• For each prayer: nothing, a notification, or the full-screen adhan.
+• Sound of your choice: adhan takbir, a phone ringtone or your own audio file (a full adhan, for example).
+• Volume follows the alarm, ringtone or media setting.
+
+<b>Qibla</b>
+• Compass with a reliability indicator.
+• World map to Mecca.
+• Street plan of your neighbourhood, to find the direction from the streets when the compass is wrong.
+
+<b>Adhkar and du'as</b>
+• Morning, evening and night adhkar, page by page, with a repetition counter, translation and source for each dhikr.
+• Reminders 20 minutes after Fajr, ʿAsr and Maghrib, and a reminder for the white days (off by default).
+• One du'a from the Quran each day, at a random time, plus your own du'as.
+
+<b>Also</b>
+• Resizable home screen widget.
+• 13 languages: French, English, Arabic, Persian, Urdu, Turkish, Indonesian, Hindi, German, Bosnian, Vietnamese, Bengali, Swahili.
+• Light, dark or automatic theme.
+• Backup and import of settings.
+
+<b>Privacy</b>
+Your location is only used to compute the prayer times and the qibla; it stays on the phone. The one exception: if you ask for the street plan, your location is sent once to the OpenStreetMap server to download it. No analytics, no account, no Google services.
+
+Free software under the AGPL-3.0 licence.

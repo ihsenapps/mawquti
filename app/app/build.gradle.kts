@@ -8,15 +8,15 @@ plugins {
 
 android {
     namespace = "com.bdzapps.salat"
-    compileSdk = 35
-    buildToolsVersion = "35.0.0"
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.bdzapps.salat"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "2.0"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "2.1"
         resourceConfigurations += listOf("en", "fr", "ar", "fa", "ur", "tr", "in", "hi", "de", "bs", "vi", "bn", "sw")
     }
 
@@ -39,6 +39,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             if (ks.exists()) signingConfig = signingConfigs.getByName("release")
         }
+    }
+
+    // pas de bloc de dépendances chiffré par Google dans l'APK (demandé par F-Droid)
+    dependenciesInfo {
+        includeInApk = false
     }
 
     compileOptions {

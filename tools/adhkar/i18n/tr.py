@@ -2,7 +2,7 @@
 T = {
 "t7": "Allah'ım, Sen benim Rabbimsin; Senden başka ilah yoktur. Beni Sen yarattın, ben de Senin kulunum; gücüm yettiğince Sana verdiğim söze ve ahdime bağlıyım. Yaptıklarımın şerrinden Sana sığınırım. Bana olan nimetini kabul ediyor, günahımı da itiraf ediyorum; beni bağışla, çünkü günahları Senden başka bağışlayan yoktur.",
 "t15": "Adıyla yerde ve gökte hiçbir şeyin zarar veremeyeceği Allah'ın adıyla. O, her şeyi işitendir, her şeyi bilendir.",
-"t13": "Allah'ım, dünyada ve ahirette Senden af ve afiyet dilerim. Allah'ım, dinimde, dünyamda, ailemde ve malımda Senden af ve afiyet dilerim. Allah'ım, ayıplarımı ört ve korkularımı gider. Allah'ım, beni önümden ve arkamdan, sağımdan ve solumdan ve üstümden koru; altımdan ansızın yakalanmaktan da Senin azametine sığınırım.",
+"t13": "Allah'ım, dünyada ve ahirette Senden af ve afiyet dilerim. Allah'ım, dinimde, dünyamda, ailemde ve malımda Senden af ve afiyet dilerim. Allah'ım, ayıplarımı ört ve korkularımı gider. Allah'ım, beni önümden ve arkamdan, sağımdan ve solumdan ve üstümden koru; altımdan ansızın helak edilmekten de Senin azametine sığınırım.",
 "t10": "Allah'ım, bedenime afiyet ver. Allah'ım, kulağıma afiyet ver. Allah'ım, gözüme afiyet ver. Senden başka ilah yoktur.",
 "t11": "Allah'ım, küfürden ve fakirlikten Sana sığınırım, kabir azabından da Sana sığınırım. Senden başka ilah yoktur.",
 "t16": "Rab olarak Allah'tan, din olarak İslam'dan ve peygamber olarak Muhammed ﷺ'den razı oldum.",

@@ -1,0 +1,32 @@
+Mawqūtī donne les heures de la prière là où tu te trouves, sans publicité, sans pisteur et sans compte. Le nom vient du verset 4:103 : « la prière est, pour les croyants, une prescription à des temps déterminés (kitāban mawqūtā) ».
+
+<b>Heures de prière</b>
+• Le jour, le lendemain et le mois entier, avec la date hégirienne (calcul astronomique ou Umm al-Qura, ajustable d'un jour).
+• Méthodes de calcul courantes : UOIF, Ligue islamique mondiale, ISNA, Umm al-Qura, Égypte, Karachi, Golfe, Koweït, Qatar, Singapour…
+• ʿAṣr selon la majorité ou selon l'école ḥanafite, ajustements à la minute pour chaque prière.
+
+<b>Alarmes</b>
+• Pour chaque prière : rien, une notification, ou l'adhan en plein écran.
+• Son au choix : takbir de l'adhan, sonnerie du téléphone ou ton propre fichier audio (un adhan complet par exemple).
+• Volume réglé sur l'alarme, la sonnerie ou le multimédia.
+
+<b>Qibla</b>
+• Boussole avec indication de fiabilité.
+• Carte du monde jusqu'à La Mecque.
+• Plan de ton quartier, pour t'orienter avec les rues quand la boussole se trompe.
+
+<b>Adhkar et du'as</b>
+• Adhkar du matin, du soir et de la nuit, page par page, avec compteur de répétitions, traduction et référence de chaque dhikr.
+• Rappels 20 minutes après Fajr, ʿAṣr et Maghrib, et rappel des jours blancs (désactivés au départ).
+• Une du'a du Coran par jour, à une heure prise au hasard, et tes propres du'as.
+
+<b>Et aussi</b>
+• Widget redimensionnable pour l'écran d'accueil.
+• 13 langues : français, anglais, arabe, persan, ourdou, turc, indonésien, hindi, allemand, bosnien, vietnamien, bengali, swahili.
+• Thème clair, sombre ou automatique.
+• Sauvegarde et import des réglages.
+
+<b>Vie privée</b>
+Ta position sert seulement au calcul des heures et de la qibla ; elle ne quitte pas le téléphone. Seule exception : si tu demandes le plan du quartier, ta position est envoyée une fois au serveur OpenStreetMap pour le télécharger. Aucune statistique, aucun compte, aucun service Google.
+
+Logiciel libre sous licence AGPL-3.0.

@@ -24,25 +24,28 @@ https://github.com/user-attachments/assets/be0bd613-1bfc-4aa2-9e70-002db268d229
 
 ## Vie privée
 
-- La position sert uniquement au calcul des heures et de la qibla ; elle reste sur le téléphone.
+- La position sert uniquement au calcul des heures et de la qibla ; elle reste sur le téléphone, sauf pour le plan du quartier (ci-dessous).
   Elle vient du GPS, ou d'une recherche de ville dans une base hors ligne.
 - Le seul accès réseau est le téléchargement, à la demande, du plan du quartier (OpenStreetMap, via l'API Overpass).
-- Aucune statistique, aucun compte, aucune bibliothèque Google Play Services.
+- Aucune statistique, aucun compte, aucune bibliothèque Google Play Services. Détails : `PRIVACY.md`.
 
 Android 8.0 (API 26) ou plus récent.
 
 ## Compiler
 
-Tout se compile dans Docker (image avec JDK 17, SDK Android 35 et Gradle 8), depuis ce dossier :
+Tout se compile dans Docker (image avec JDK 17, SDK Android 36 et Gradle 8.11), depuis ce dossier :
 
 ```
 make apk        # APK de test, dans ../tmp/mawquti/mawquti.apk
 make install    # installe cet APK sur le téléphone branché (adb)
 make test       # tests unitaires
 make release    # APK signé, dans ../release/mawquti/ (clé dans keystore/, hors dépôt)
+make bundle     # AAB signé pour Google Play, au même endroit
 ```
 
-Sans Docker : `cd app && gradle assembleDebug` avec Gradle 8 et le SDK Android installés.
+Sans Docker : `cd app && ./gradlew assembleDebug` avec le SDK Android installé.
+
+Textes et images des stores (F-Droid, Google Play) : `fastlane/metadata/android/`.
 
 Le calcul des heures est une traduction en Kotlin d'adhan-extended et de la logique de réglages d'al-azan.
 `make ref` produit des horaires de référence avec le code JavaScript d'origine, et `make test` vérifie qu'ils sont identiques à la milliseconde (303 cas sur 730 jours).

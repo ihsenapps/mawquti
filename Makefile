@@ -4,7 +4,7 @@
 SHELL       := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-IMG   := edu-android:1
+IMG   := edu-android:2
 NODE  := mcr.microsoft.com/playwright:v1.66.0-noble
 TMP    := $(abspath $(CURDIR)/../tmp/mawquti)
 GRADLE := $(abspath $(CURDIR)/../tmp/gradle)
@@ -16,7 +16,7 @@ RUN := docker run --rm -u $(shell id -u):$(shell id -g) \
 	-e ANDROID_USER_HOME=/cache/home/.android -e GRADLE_OPTS=-Duser.home=/cache/home \
 	-v $(abspath $(CURDIR)/..):/m -v $(CACHE):/cache -v $(GRADLE):/gradle -w /m/mawquti/app $(IMG)
 
-.PHONY: ref test apk release install clean
+.PHONY: ref test apk release bundle install clean
 
 ## Horaires de référence calculés par le code JavaScript d'origine (adhan-extended + al-azan)
 ref:
@@ -44,6 +44,15 @@ release:
 	$(RUN) gradle --no-daemon -q assembleRelease
 	cp app/app/build/outputs/apk/release/app-release.apk $(RELEASE)
 	@echo "APK de version : $(RELEASE)"
+
+## Paquet AAB pour Google Play, signé avec la même clé (clé d'importation), dans ../release/mawquti/
+BUNDLE := $(CURDIR)/../release/mawquti/mawquti-$(VERSION).aab
+bundle:
+	@test -f keystore/keystore.properties || { echo "keystore/keystore.properties manquant"; exit 1; }
+	mkdir -p $(CACHE)/home $(GRADLE) $(dir $(BUNDLE))
+	$(RUN) gradle --no-daemon -q bundleRelease
+	cp app/app/build/outputs/bundle/release/app-release.aab $(BUNDLE)
+	@echo "AAB pour Google Play : $(BUNDLE)"
 
 ## Installe l'APK sur le téléphone branché en USB
 install:
