@@ -55,7 +55,9 @@ Certains fichiers Kotlin sont produits par les scripts de `tools/`, à relancer 
 |---|---|
 | `tools/i18n/strings.py` | `res/values*/strings.xml` (textes de l'interface, 13 langues) |
 | `tools/adhkar/gen.py` | `data/AdhkarText.kt` (adhkar, traductions dans `tools/adhkar/i18n/`) |
+| `tools/quran/simple.py` | texte coranique en écriture courante, utilisé par les deux lignes suivantes |
 | `tools/duas/extract.py`, `gen.py` | `data/DuaText.kt` (du'as du Coran) |
+| `tools/adhkar/verses.py` | versets des adhkar dans `tools/adhkar/arabic.json` |
 | `tools/geo/world.py`, `slim.py` | `assets/world.bin`, `assets/cities.txt` |
 
 ## Licence et crédits
@@ -67,6 +69,7 @@ Code sous licence **AGPL-3.0** (voir `LICENSE`).
 - **GeoNames** (CC-BY 4.0) : base des villes.
 - **Natural Earth** (domaine public) : carte du monde.
 - **OpenStreetMap** (ODbL) : plan du quartier, © les contributeurs d'OpenStreetMap.
+- **Muṣḥaf de Médine** (Complexe du Roi Fahd) : texte coranique des du'as et des adhkar, converti en écriture courante par `tools/quran/simple.py`.
 - Polices **Quicksand** et **Noto Naskh Arabic** (SIL Open Font License 1.1).
 
 Les traductions des adhkar ont été rédigées pour l'appli à partir de l'anglais ; une relecture par des locuteurs natifs est la bienvenue.
