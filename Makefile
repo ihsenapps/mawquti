@@ -9,7 +9,7 @@ NODE  := mcr.microsoft.com/playwright:v1.66.0-noble
 TMP    := $(abspath $(CURDIR)/../tmp/mawquti)
 GRADLE := $(abspath $(CURDIR)/../tmp/gradle)
 CACHE  := $(TMP)/cache
-APK   := $(CURDIR)/build/mawquti.apk
+APK   := $(TMP)/mawquti.apk
 
 RUN := docker run --rm -u $(shell id -u):$(shell id -g) \
 	-e HOME=/cache/home -e GRADLE_USER_HOME=/gradle \
@@ -28,9 +28,9 @@ test:
 	mkdir -p $(CACHE)/home $(GRADLE)
 	$(RUN) gradle --no-daemon -q testDebugUnitTest
 
-## Compile l'APK dans build/mawquti.apk
+## Compile l'APK de test dans ../tmp/mawquti/mawquti.apk
 apk:
-	mkdir -p $(CACHE)/home $(GRADLE) build
+	mkdir -p $(CACHE)/home $(GRADLE)
 	$(RUN) gradle --no-daemon -q assembleDebug
 	cp app/app/build/outputs/apk/debug/app-debug.apk $(APK)
 	@echo "APK prêt : $(APK)"
@@ -50,4 +50,4 @@ install:
 	adb install -r $(APK)
 
 clean:
-	rm -rf app/app/build app/build app/.gradle build
+	rm -rf app/app/build app/build app/.gradle
