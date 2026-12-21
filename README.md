@@ -5,6 +5,8 @@ Sans publicité, sans traceur, sans service Google.
 
 Le nom vient du verset 4:103 : *« la prière est, pour les croyants, une prescription à des temps déterminés (kitāban mawqūtā) »*.
 
+https://github.com/user-attachments/assets/be0bd613-1bfc-4aa2-9e70-002db268d229
+
 ## Fonctions
 
 - **Heures de prière** du jour, du lendemain et du mois entier, avec la date hégirienne (calendrier astronomique ou Umm al-Qura, ajustable).
@@ -68,9 +70,3 @@ Code sous licence **AGPL-3.0** (voir `LICENSE`).
 - Polices **Quicksand** et **Noto Naskh Arabic** (SIL Open Font License 1.1).
 
 Les traductions des adhkar ont été rédigées pour l'appli à partir de l'anglais ; une relecture par des locuteurs natifs est la bienvenue.
-
-
-
-https://github.com/user-attachments/assets/be0bd613-1bfc-4aa2-9e70-002db268d229
-
-
