@@ -15,8 +15,8 @@ android {
         applicationId = "com.ihsenapps.mawquti"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "2.2"
+        versionCode = 5
+        versionName = "2.3"
         resourceConfigurations += listOf("en", "fr", "ar", "fa", "ur", "tr", "in", "hi", "de", "bs", "vi", "bn", "sw")
     }
 

@@ -1,0 +1,5 @@
+• New app identifier: if you have version 2.2 or older, export your settings, install this one, import them, then uninstall the old one.
+• Quranic text of the du'as and adhkar: Madinah Mushaf, in standard script.
+• New built-in sound: adhan takbir.
+• Adhkar translations revised.
+• Android 16 support.

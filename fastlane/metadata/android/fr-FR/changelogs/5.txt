@@ -1,0 +1,5 @@
+• Nouvel identifiant de l'appli : si tu as une version 2.2 ou plus ancienne, exporte tes réglages, installe celle-ci, importe-les, puis désinstalle l'ancienne.
+• Texte coranique des du'as et des adhkar : Muṣḥaf de Médine, en écriture courante.
+• Nouveau son intégré : takbir de l'adhan.
+• Traductions des adhkar revues.
+• Compatible Android 16.
