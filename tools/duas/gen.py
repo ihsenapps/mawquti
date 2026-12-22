@@ -13,7 +13,7 @@ def main(src, out):
     d = json.load(open(src, encoding='utf-8'))
     lines = [
         '// Fichier généré par tools/duas/gen.py : ne pas modifier à la main.',
-        'package com.bdzapps.salat.data',
+        'package com.ihsenapps.mawquti.data',
         '',
         'object DuaText {',
     ]

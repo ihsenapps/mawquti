@@ -50,7 +50,7 @@ def lst(name,L):
         s+=(f"        Dhikr(\n            {i}, {Q}{numbered(i, t[str(i)].strip())}{Q}, {n}, ref = \"{ref}\",\n"
             f"            tr = {kmap(tr)},\n            merit = {kmap(me)},\n        ),\n")
     return s+"    )\n"
-k='''package com.bdzapps.salat.data
+k='''package com.ihsenapps.mawquti.data
 
 // Fichier généré par tools/adhkar/gen.py : ne pas modifier à la main.
 // Texte arabe des adhkar (Ḥiṣn al-Muslim). Liste validée le 2026-12-20.

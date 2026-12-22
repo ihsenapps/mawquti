@@ -7,12 +7,12 @@ plugins {
 }
 
 android {
-    namespace = "com.bdzapps.salat"
+    namespace = "com.ihsenapps.mawquti"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.bdzapps.salat"
+        applicationId = "com.ihsenapps.mawquti"
         minSdk = 26
         targetSdk = 36
         versionCode = 4

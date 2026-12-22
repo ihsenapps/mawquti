@@ -42,7 +42,7 @@
             android:screenOrientation="portrait"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
-            android:taskAffinity="com.bdzapps.salat.alarm" />
+            android:taskAffinity="com.ihsenapps.mawquti.alarm" />
 
         <receiver android:name=".alarm.AlarmReceiver" android:exported="false" />
         <receiver android:name=".alarm.DuaReceiver" android:exported="false" />
