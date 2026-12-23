@@ -1,0 +1,4 @@
+• Du'a aléatoire du jour : les listes Rabbanā, Rabbī et Mes du'as sont visibles dans l'onglet Rappels, avec une case pour tout cocher ou décocher.
+• Appui long sur une du'a du Coran pour la retirer ; « Ajouter une du'a » dans chaque liste ; les du'as retirées peuvent être rétablies.
+• Une liste partiellement cochée n'apparaît plus comme désactivée.
+• 20:45 retiré des Rabbanā.

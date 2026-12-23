@@ -183,6 +183,8 @@
     <string name="pack_mine">My du\'as</string>
     <string name="dua_add">Add a du\'a</string>
     <string name="dua_mine_hint">Long press a du\'a to edit or delete it.</string>
+    <string name="dua_remove_confirm">Remove this du\'a?</string>
+    <string name="dua_restore">Restore removed du\'as (%1$d)</string>
     <string name="dua_preview">Show an example</string>
     <string name="dua_sent">Example sent: open the notification bar</string>
     <string name="save">Save</string>

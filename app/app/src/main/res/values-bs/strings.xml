@@ -182,6 +182,8 @@
     <string name="pack_mine">Moje dove</string>
     <string name="dua_add">Dodaj dovu</string>
     <string name="dua_mine_hint">Dugo pritisni dovu da je urediš ili izbrišeš.</string>
+    <string name="dua_remove_confirm">Ukloniti ovu dovu?</string>
+    <string name="dua_restore">Vrati uklonjene dove (%1$d)</string>
     <string name="dua_preview">Prikaži primjer</string>
     <string name="dua_sent">Primjer poslan: otvori traku obavijesti</string>
     <string name="save">Sačuvaj</string>

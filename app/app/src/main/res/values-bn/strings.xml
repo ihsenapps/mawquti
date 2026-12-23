@@ -182,6 +182,8 @@
     <string name="pack_mine">আমার দোয়া</string>
     <string name="dua_add">দোয়া যোগ করুন</string>
     <string name="dua_mine_hint">সম্পাদনা বা মুছতে দোয়াটি চেপে ধরুন।</string>
+    <string name="dua_remove_confirm">এই দোয়াটি মুছবেন?</string>
+    <string name="dua_restore">মুছে ফেলা দোয়াগুলো ফিরিয়ে আনুন (%1$d)</string>
     <string name="dua_preview">উদাহরণ দেখুন</string>
     <string name="dua_sent">উদাহরণ পাঠানো হয়েছে: বিজ্ঞপ্তি বার খুলুন</string>
     <string name="save">সংরক্ষণ</string>

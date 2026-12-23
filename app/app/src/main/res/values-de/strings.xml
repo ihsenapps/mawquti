@@ -182,6 +182,8 @@
     <string name="pack_mine">Meine Du\'as</string>
     <string name="dua_add">Du\'a hinzufügen</string>
     <string name="dua_mine_hint">Lange auf eine Du\'a drücken, um sie zu bearbeiten oder zu löschen.</string>
+    <string name="dua_remove_confirm">Dieses Bittgebet entfernen?</string>
+    <string name="dua_restore">Entfernte Bittgebete wiederherstellen (%1$d)</string>
     <string name="dua_preview">Beispiel zeigen</string>
     <string name="dua_sent">Beispiel gesendet: Benachrichtigungsleiste öffnen</string>
     <string name="save">Speichern</string>

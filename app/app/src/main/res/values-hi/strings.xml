@@ -182,6 +182,8 @@
     <string name="pack_mine">मेरी दुआएँ</string>
     <string name="dua_add">दुआ जोड़ें</string>
     <string name="dua_mine_hint">बदलने या हटाने के लिए दुआ को देर तक दबाएँ।</string>
+    <string name="dua_remove_confirm">यह दुआ हटाएँ?</string>
+    <string name="dua_restore">हटाई गई दुआएँ वापस लाएँ (%1$d)</string>
     <string name="dua_preview">उदाहरण दिखाएँ</string>
     <string name="dua_sent">उदाहरण भेजा गया: सूचना पट्टी खोलें</string>
     <string name="save">सहेजें</string>

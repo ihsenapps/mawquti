@@ -182,6 +182,8 @@
     <string name="pack_mine">Du\'a của tôi</string>
     <string name="dua_add">Thêm du\'a</string>
     <string name="dua_mine_hint">Nhấn giữ một du\'a để sửa hoặc xóa.</string>
+    <string name="dua_remove_confirm">Xóa lời du\'a này?</string>
+    <string name="dua_restore">Khôi phục các du\'a đã xóa (%1$d)</string>
     <string name="dua_preview">Xem ví dụ</string>
     <string name="dua_sent">Đã gửi ví dụ: mở thanh thông báo</string>
     <string name="save">Lưu</string>

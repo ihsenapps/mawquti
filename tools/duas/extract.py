@@ -64,7 +64,8 @@ RABBI = [
 ]
 
 # Rabbanā : identifiant de la liste → (sourate, versets) ; certaines entrées sont ajustées
-DROP = {'0400809', '003193B'}   # repris dans l'entrée précédente
+DROP = {'0400809', '003193B',   # repris dans l'entrée précédente
+        '020045'}               # plainte de Mūsā et Hārūn, retirée à la demande du parent
 SPECIAL = {
     '014040': ('رب اجعلني', None),          # verset complet (Ibrāhīm)
     '035034': ('الحمد لله', None),          # la phrase entière, sinon « ربنا لغفور شكور » est tronqué

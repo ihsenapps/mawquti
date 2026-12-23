@@ -1,0 +1,4 @@
+• Daily random du'a: the Rabbanā, Rabbī and My du'as lists are shown in the Reminders tab, with a box to select or clear each list.
+• Long press a Quranic du'a to remove it; "Add a du'a" in every list; removed du'as can be restored.
+• A partly selected list no longer looks turned off.
+• 20:45 removed from the Rabbanā.

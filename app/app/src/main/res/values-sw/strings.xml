@@ -182,6 +182,8 @@
     <string name="pack_mine">Dua zangu</string>
     <string name="dua_add">Ongeza dua</string>
     <string name="dua_mine_hint">Bonyeza dua kwa muda kuihariri au kuifuta.</string>
+    <string name="dua_remove_confirm">Ondoa dua hii?</string>
+    <string name="dua_restore">Rejesha dua zilizoondolewa (%1$d)</string>
     <string name="dua_preview">Onyesha mfano</string>
     <string name="dua_sent">Mfano umetumwa: fungua upau wa arifa</string>
     <string name="save">Hifadhi</string>

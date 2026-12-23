@@ -182,6 +182,8 @@
     <string name="pack_mine">أدعيتي</string>
     <string name="dua_add">إضافة دعاء</string>
     <string name="dua_mine_hint">اضغط مطوّلًا على الدعاء لتعديله أو حذفه.</string>
+    <string name="dua_remove_confirm">حذف هذا الدعاء؟</string>
+    <string name="dua_restore">استعادة الأدعية المحذوفة (%1$d)</string>
     <string name="dua_preview">عرض مثال</string>
     <string name="dua_sent">أُرسل المثال: افتح شريط الإشعارات</string>
     <string name="save">حفظ</string>

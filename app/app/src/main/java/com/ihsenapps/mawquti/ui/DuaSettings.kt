@@ -59,7 +59,7 @@ private fun hm(min: Int): String = LocalTime.of(min / 60 % 24, min % 60).format(
 
 /** Section « Du'a du jour » de la carte Rappels. */
 @Composable
-fun DuaSection(d: DuaStore, onChoose: () -> Unit) {
+fun DuaSection(d: DuaStore, onChoose: (DuaPack?) -> Unit) {
     val pal = LocalPalette.current
     val ctx = LocalContext.current
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -82,7 +82,7 @@ fun DuaSection(d: DuaStore, onChoose: () -> Unit) {
             TimeChip(hm(d.end)) { pick(d.end) { d.putWindow(d.start, it) } }
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = d.enabled, onClick = onChoose).padding(vertical = 8.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = d.enabled) { onChoose(null) }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -90,6 +90,18 @@ fun DuaSection(d: DuaStore, onChoose: () -> Unit) {
                 style = q(15f, FontWeight.Bold), color = pal.cardText, modifier = Modifier.weight(1f),
             )
             Icon(Icons.ChevronRight, null, tint = pal.cardTextMuted, modifier = Modifier.size(20.dp))
+        }
+        // les trois paquets : appui sur le nom → page de choix dépliée sur ce paquet ; case → tout le paquet
+        for (pack in DuaPack.entries) {
+            val list = d.of(pack)
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = d.enabled) { onChoose(pack) }.padding(start = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(packTitle(pack)), style = q(15f, FontWeight.Medium), color = pal.cardText, modifier = Modifier.weight(1f))
+                Text("${list.count(d::isOn)} / ${list.size}", style = q(14f, FontWeight.Medium), color = pal.cardTextMuted)
+                PackCheck(list.count(d::isOn), list.size, enabled = d.enabled) { on -> d.putOn(list.map { it.id }, on) }
+            }
         }
         val sent = stringResource(R.string.dua_sent)
         Text(
@@ -116,10 +128,11 @@ private fun TimeChip(label: String, onClick: () -> Unit) {
 
 /** Page « Du'as à tirer » : trois paquets repliables, tout coché par défaut. */
 @Composable
-fun DuaPicker(d: DuaStore, modifier: Modifier = Modifier) {
-    val open = remember { mutableStateOf(setOf<DuaPack>()) }
+fun DuaPicker(d: DuaStore, modifier: Modifier = Modifier, initialOpen: DuaPack? = null) {
+    val open = remember { mutableStateOf(setOfNotNull(initialOpen)) }
     var editing by remember { mutableStateOf<Dua?>(null) }
-    var adding by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf<Dua?>(null) }
+    var adding by remember { mutableStateOf<DuaPack?>(null) }
     LazyColumn(modifier) {
         for (pack in DuaPack.entries) {
             val list = d.of(pack)
@@ -131,26 +144,46 @@ fun DuaPicker(d: DuaStore, modifier: Modifier = Modifier) {
                 )
             }
             if (pack in open.value) {
-                if (pack == DuaPack.Mine) item(key = "hint") {
+                item(key = "hint-$pack") {
                     Text(
                         stringResource(R.string.dua_mine_hint), style = q(13f, FontWeight.Medium), color = LocalPalette.current.cardTextMuted,
                         modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
                     )
                 }
                 items(list, key = { it.id }) { dua ->
-                    DuaRow(dua, d.isOn(dua), onCheck = { d.putOn(listOf(dua.id), it) }, onLong = if (pack == DuaPack.Mine) ({ editing = dua }) else null)
+                    // du'a ajoutée : modifier ou supprimer ; du'a du Coran : seulement la retirer
+                    DuaRow(dua, d.isOn(dua), onCheck = { d.putOn(listOf(dua.id), it) }, onLong = { if (d.isMine(dua)) editing = dua else removing = dua })
                 }
-                if (pack == DuaPack.Mine) item(key = "add") {
+                item(key = "add-$pack") {
                     Text(
                         "+  " + stringResource(R.string.dua_add), style = q(15f, FontWeight.Bold), color = LocalPalette.current.accent,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { adding = true }.padding(12.dp),
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { adding = pack }.padding(12.dp),
+                    )
+                }
+                val gone = d.removedIn(pack)
+                if (gone > 0) item(key = "restore-$pack") {
+                    Text(
+                        stringResource(R.string.dua_restore, gone), style = q(14f, FontWeight.Bold), color = LocalPalette.current.cardTextMuted,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { d.restore(pack) }.padding(horizontal = 12.dp, vertical = 8.dp),
                     )
                 }
             }
         }
         item { Spacer(Modifier.height(24.dp)) }
     }
-    if (adding) DuaDialog("", onDelete = null, onDismiss = { adding = false }) { d.addMine(it); adding = false }
+    adding?.let { pk -> DuaDialog("", onDelete = null, onDismiss = { adding = null }) { d.addMine(it, pk); adding = null } }
+    removing?.let { e ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            text = { Text(stringResource(R.string.dua_remove_confirm), style = q(16f, FontWeight.Medium)) },
+            confirmButton = {
+                TextButton(onClick = { d.remove(e); removing = null }) {
+                    Text(stringResource(R.string.delete), style = q(15f, FontWeight.Bold), color = androidx.compose.ui.graphics.Color(0xFFD9534F))
+                }
+            },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel), style = q(15f, FontWeight.Bold)) } },
+        )
+    }
     editing?.let { e ->
         DuaDialog(e.ar, onDelete = { d.deleteMine(e.id); editing = null }, onDismiss = { editing = null }) { d.editMine(e.id, it); editing = null }
     }
@@ -159,9 +192,7 @@ fun DuaPicker(d: DuaStore, modifier: Modifier = Modifier) {
 @Composable
 private fun PackHeader(pack: DuaPack, on: Int, total: Int, open: Boolean, onToggleOpen: () -> Unit, onAll: (Boolean) -> Unit) {
     val pal = LocalPalette.current
-    val title = stringResource(
-        when (pack) { DuaPack.Rabbana -> R.string.pack_rabbana; DuaPack.Rabbi -> R.string.pack_rabbi; DuaPack.Mine -> R.string.pack_mine },
-    )
+    val title = stringResource(packTitle(pack))
     Row(
         Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(18.dp)).background(pal.card)
             .border(1.dp, pal.cardBorder, RoundedCornerShape(18.dp)).clickable(onClick = onToggleOpen).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -177,11 +208,27 @@ private fun PackHeader(pack: DuaPack, on: Int, total: Int, open: Boolean, onTogg
             Text(title, style = q(16f, FontWeight.Bold), color = pal.cardText)
             Text("$on / $total", style = q(13f, FontWeight.Medium), color = pal.cardTextMuted)
         }
-        Switch(
-            checked = total > 0 && on == total, onCheckedChange = onAll, enabled = total > 0,
-            colors = SwitchDefaults.colors(checkedTrackColor = pal.current.first(), checkedThumbColor = pal.currentText),
-        )
+        PackCheck(on, total, onAll = onAll)
     }
+}
+
+private fun packTitle(pack: DuaPack) = when (pack) {
+    DuaPack.Rabbana -> R.string.pack_rabbana; DuaPack.Rabbi -> R.string.pack_rabbi; DuaPack.Mine -> R.string.pack_mine
+}
+
+/** Case à trois états d'un paquet : toutes, une partie (tiret), aucune ; un appui coche tout, sauf si tout est déjà coché. */
+@Composable
+private fun PackCheck(on: Int, total: Int, enabled: Boolean = true, onAll: (Boolean) -> Unit) {
+    val pal = LocalPalette.current
+    val state = when {
+        total == 0 || on == 0 -> androidx.compose.ui.state.ToggleableState.Off
+        on == total -> androidx.compose.ui.state.ToggleableState.On
+        else -> androidx.compose.ui.state.ToggleableState.Indeterminate
+    }
+    androidx.compose.material3.TriStateCheckbox(
+        state = state, onClick = { onAll(on != total) }, enabled = enabled && total > 0,
+        colors = CheckboxDefaults.colors(checkedColor = pal.current.first(), checkmarkColor = pal.currentText, uncheckedColor = pal.cardTextMuted),
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)

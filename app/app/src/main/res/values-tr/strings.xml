@@ -182,6 +182,8 @@
     <string name="pack_mine">Dualarım</string>
     <string name="dua_add">Dua ekle</string>
     <string name="dua_mine_hint">Düzenlemek veya silmek için duaya uzun basın.</string>
+    <string name="dua_remove_confirm">Bu dua silinsin mi?</string>
+    <string name="dua_restore">Silinen duaları geri getir (%1$d)</string>
     <string name="dua_preview">Örnek göster</string>
     <string name="dua_sent">Örnek gönderildi: bildirim çubuğunu açın</string>
     <string name="save">Kaydet</string>

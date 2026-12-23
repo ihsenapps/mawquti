@@ -182,6 +182,8 @@
     <string name="pack_mine">میری دعائیں</string>
     <string name="dua_add">دعا شامل کریں</string>
     <string name="dua_mine_hint">ترمیم یا حذف کے لیے دعا پر دیر تک دبائیں۔</string>
+    <string name="dua_remove_confirm">یہ دعا حذف کریں؟</string>
+    <string name="dua_restore">حذف شدہ دعائیں واپس لائیں (%1$d)</string>
     <string name="dua_preview">مثال دکھائیں</string>
     <string name="dua_sent">مثال بھیج دی گئی: اطلاعات کی پٹی کھولیں</string>
     <string name="save">محفوظ کریں</string>

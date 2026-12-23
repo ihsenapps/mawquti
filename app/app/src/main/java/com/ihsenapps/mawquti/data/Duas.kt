@@ -27,7 +27,10 @@ class DuaStore(ctx: Context) {
     var end by mutableStateOf(p.getInt("end", 10 * 60 + 30)); private set
     /** Du'as décochées (tout est coché par défaut, y compris les nouvelles). */
     var off by mutableStateOf(p.getStringSet("off", emptySet())!!.toSet()); private set
+    /** Du'as ajoutées par l'utilisateur, dans n'importe quel paquet. */
     var mine by mutableStateOf(loadMine()); private set
+    /** Du'as du Coran retirées par l'utilisateur (rétablissables). */
+    var removed by mutableStateOf(p.getStringSet("removed", emptySet())!!.toSet()); private set
 
     fun putEnabled(v: Boolean) { enabled = v; p.edit().putBoolean("enabled", v).apply(); reschedule() }
     fun putWindow(s: Int, e: Int) {
@@ -42,10 +45,30 @@ class DuaStore(ctx: Context) {
         p.edit().putStringSet("off", off).apply()
     }
 
-    fun of(pack: DuaPack): List<Dua> = when (pack) {
+    private fun builtin(pack: DuaPack): List<Dua> = when (pack) {
         DuaPack.Rabbana -> DuaText.rabbana
         DuaPack.Rabbi -> DuaText.rabbi
-        DuaPack.Mine -> mine
+        DuaPack.Mine -> emptyList()
+    }
+
+    fun of(pack: DuaPack): List<Dua> = builtin(pack).filter { it.id !in removed } + mine.filter { it.pack == pack }
+
+    /** Du'a ajoutée par l'utilisateur (modifiable), par opposition à une du'a du Coran. */
+    fun isMine(d: Dua) = mine.any { it.id == d.id }
+
+    /** Nombre de du'as du Coran retirées dans ce paquet. */
+    fun removedIn(pack: DuaPack) = builtin(pack).count { it.id in removed }
+
+    fun remove(d: Dua) {
+        if (isMine(d)) { deleteMine(d.id); return }
+        removed = removed + d.id
+        p.edit().putStringSet("removed", removed).apply()
+        putOn(listOf(d.id), true)
+    }
+
+    fun restore(pack: DuaPack) {
+        removed = removed - builtin(pack).map { it.id }.toSet()
+        p.edit().putStringSet("removed", removed).apply()
     }
 
     fun all(): List<Dua> = DuaPack.entries.flatMap { of(it) }
@@ -54,23 +77,28 @@ class DuaStore(ctx: Context) {
     // ---- du'as personnelles
     private fun loadMine(): List<Dua> {
         val a = runCatching { JSONArray(p.getString("mine", "[]")) }.getOrElse { JSONArray() }
-        return (0 until a.length()).map { a.getJSONObject(it).let { o -> Dua(o.getString("id"), DuaPack.Mine, o.getString("ar")) } }
+        return (0 until a.length()).map {
+            a.getJSONObject(it).let { o ->
+                val pack = runCatching { DuaPack.valueOf(o.optString("pack", "Mine")) }.getOrDefault(DuaPack.Mine)
+                Dua(o.getString("id"), pack, o.getString("ar"))
+            }
+        }
     }
 
     private fun saveMine(l: List<Dua>) {
         mine = l
         val a = JSONArray()
-        l.forEach { a.put(JSONObject().put("id", it.id).put("ar", it.ar)) }
+        l.forEach { a.put(JSONObject().put("id", it.id).put("ar", it.ar).put("pack", it.pack.name)) }
         p.edit().putString("mine", a.toString()).apply()
     }
 
-    fun addMine(text: String) {
+    fun addMine(text: String, pack: DuaPack = DuaPack.Mine) {
         val n = p.getInt("mine_next", 1)
         p.edit().putInt("mine_next", n + 1).apply()
-        saveMine(mine + Dua("m$n", DuaPack.Mine, text.trim()))
+        saveMine(mine + Dua("m$n", pack, text.trim()))
     }
 
-    fun editMine(id: String, text: String) = saveMine(mine.map { if (it.id == id) Dua(id, DuaPack.Mine, text.trim()) else it })
+    fun editMine(id: String, text: String) = saveMine(mine.map { if (it.id == id) Dua(id, it.pack, text.trim()) else it })
     fun deleteMine(id: String) { saveMine(mine.filter { it.id != id }); putOn(listOf(id), true) }
 
     // ---- programmation (utilisé par DuaScheduler)

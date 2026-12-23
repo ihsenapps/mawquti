@@ -182,6 +182,8 @@
     <string name="pack_mine">دعاهای من</string>
     <string name="dua_add">افزودن دعا</string>
     <string name="dua_mine_hint">برای ویرایش یا حذف، روی دعا انگشت را نگه دارید.</string>
+    <string name="dua_remove_confirm">این دعا حذف شود؟</string>
+    <string name="dua_restore">بازگرداندن دعاهای حذف‌شده (%1$d)</string>
     <string name="dua_preview">نمایش نمونه</string>
     <string name="dua_sent">نمونه فرستاده شد: نوار اعلان‌ها را باز کنید</string>
     <string name="save">ذخیره</string>

@@ -182,6 +182,8 @@
     <string name="pack_mine">Mes du\'as</string>
     <string name="dua_add">Ajouter une du\'a</string>
     <string name="dua_mine_hint">Appui long sur une du\'a pour la modifier ou la supprimer.</string>
+    <string name="dua_remove_confirm">Supprimer cette du\'a ?</string>
+    <string name="dua_restore">Rétablir les du\'as supprimées (%1$d)</string>
     <string name="dua_preview">Voir un exemple</string>
     <string name="dua_sent">Exemple envoyé : ouvrez la barre de notifications</string>
     <string name="save">Enregistrer</string>

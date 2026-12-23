@@ -93,6 +93,8 @@ fun App(settings: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(startTab) }
     var reading by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Slot?>(null) }
     var duaPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // paquet à déplier en ouvrant la page de choix ("" : aucun)
+    var duaOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val adhkar = remember { AdhkarProgress(ctx.applicationContext) }
     val duas = remember { com.ihsenapps.mawquti.data.DuaStore(ctx.applicationContext) }
@@ -131,12 +133,12 @@ fun App(settings: AppSettings, onSettings: (AppSettings) -> Unit, onImport: () -
                         Tab.Qibla -> QiblaScreen(settings, onSettings, locate)
                         Tab.Month -> MonthScreen(settings, today) { date = it; tab = Tab.Prayers }
                         Tab.Reminders ->
-                            if (duaPage) SubPage(stringResource(R.string.duas_choose), { duaPage = false }) { DuaPicker(duas, Modifier.weight(1f)) }
+                            if (duaPage) SubPage(stringResource(R.string.duas_choose), { duaPage = false }) { DuaPicker(duas, Modifier.weight(1f), initialOpen = com.ihsenapps.mawquti.data.DuaPack.entries.firstOrNull { it.name == duaOpen }) }
                             else RemindersScreen(
                                 now, todayTimes, tomorrowTimes, on = { true }, done = { adhkar.isDone(today, it) }, onOpen = { reading = it },
                                 below = {
                                     RemCard { AdhkarNotifSection(adhkar) }
-                                    RemCard { DuaSection(duas) { duaPage = true } }
+                                    RemCard { DuaSection(duas) { pack -> duaOpen = pack?.name ?: ""; duaPage = true } }
                                 },
                             )
                     }

@@ -182,6 +182,8 @@
     <string name="pack_mine">Doaku</string>
     <string name="dua_add">Tambah doa</string>
     <string name="dua_mine_hint">Tekan lama doa untuk mengubah atau menghapusnya.</string>
+    <string name="dua_remove_confirm">Hapus doa ini?</string>
+    <string name="dua_restore">Pulihkan doa yang dihapus (%1$d)</string>
     <string name="dua_preview">Tampilkan contoh</string>
     <string name="dua_sent">Contoh terkirim: buka bilah notifikasi</string>
     <string name="save">Simpan</string>
